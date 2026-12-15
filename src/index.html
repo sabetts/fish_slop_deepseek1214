@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#03181d">
+<title>The Drowned Light</title>
+<meta name="description" content="A dependency-free WebGL underwater expedition: a sunken galleon, a swirling school of fish, a patrolling shark, a kelp cathedral and a cave full of living light.">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Underwater 3D scene"></canvas>
+
+<div id="hud" class="hud is-hidden">
+  <header class="hud-top">
+    <div class="brand"><span class="brand-mark">✦</span><span class="brand-name">The Drowned Light</span></div>
+    <div class="readouts">
+      <div class="readout"><span class="readout-label">Depth</span><span id="depth" class="readout-value">0.0 m</span></div>
+      <div class="readout readout-zone"><span class="readout-label">Waters</span><span id="zone" class="readout-value">Open Water</span></div>
+    </div>
+    <div class="actions">
+      <button id="btn-audio" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound">Sound on</button>
+      <button id="btn-reset" class="icon-btn" type="button" title="Return to the shallows">Reset</button>
+    </div>
+  </header>
+
+  <div id="compass" class="compass" aria-hidden="true">
+    <div class="compass-window"><div id="compass-strip" class="compass-strip"></div></div>
+    <div class="compass-needle"></div>
+  </div>
+
+  <nav id="poi-list" class="poi-list" aria-label="Points of interest"></nav>
+
+  <div id="markers" class="markers" aria-hidden="true"></div>
+
+  <div id="banner" class="banner" aria-live="polite">
+    <div class="banner-kicker">Point of interest</div>
+    <div id="banner-title" class="banner-title"></div>
+    <div id="banner-sub" class="banner-sub"></div>
+  </div>
+
+  <div id="hint" class="hint"><span><b>WASD</b> swim</span><span><b>Mouse</b> look</span><span><b>Space</b> rise</span><span><b>C</b> sink</span><span><b>Shift</b> surge</span></div>
+  <div class="reticle" aria-hidden="true"></div>
+  <div id="lock-hint" class="lock-hint">Click the water to capture the mouse — or drag to look around</div>
+
+  <div id="touch-ui" class="touch-ui" aria-hidden="true">
+    <div id="joy" class="joy"><div id="joy-knob" class="joy-knob"></div></div>
+    <div class="touch-buttons">
+      <button id="btn-up" class="touch-btn" type="button" aria-label="Ascend">▲</button>
+      <button id="btn-down" class="touch-btn" type="button" aria-label="Descend">▼</button>
+    </div>
+  </div>
+</div>
+
+<div id="title" class="title-screen">
+  <div class="title-inner">
+    <div class="title-kicker">A free-swim expedition</div>
+    <h1 class="title-main">The Drowned<br><em>Light</em></h1>
+    <p class="title-copy">Somewhere below the shelf lie a broken galleon, a cathedral of kelp, and a cave that glows on its own. Dive in and find them.</p>
+    <button id="btn-start" class="btn-start" type="button"><span>Begin Dive</span></button>
+    <div class="title-meta">WASD swim &middot; Mouse look &middot; Space rise &middot; C sink &middot; Shift surge</div>
+  </div>
+  <div class="title-poems" aria-hidden="true">
+    <span><i>01</i> The Meridian</span>
+    <span><i>02</i> Kelp Cathedral</span>
+    <span><i>03</i> Luminous Grotto</span>
+  </div>
+</div>
+
+<div id="error" class="error-panel is-hidden"></div>
+<script>/*__JS__*/</script>
+</body>
+</html>

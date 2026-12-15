@@ -1,0 +1,15 @@
+{
+  "name": "the-drowned-light",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free WebGL2 underwater exploration: wreck, fish school, shark, kelp forest and a bioluminescent cave.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "shots": "node tools/shoot.mjs",
+    "test": "node tools/shoot.mjs --check"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
