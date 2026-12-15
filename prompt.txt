@@ -1,3 +1,11 @@
-hey can you create for me a cool 3d underwater experience with a no dependencies webgl single html file? fine to split files out if you need to test and the compile into a single dist/index.html. there should be a sunken ship, a school of fish that swims around. a dark cave with florescent elements. and a seakelp forest. use a subagent to critically review pictures you take of the points of interest and use its feedback to improve until all issues raised are minor. you should have access to node and playwright if needed.
+hey can you create for me a cool 3d underwater experience with a no
+dependencies webgl single html file? fine to split files out if you
+need to test and the compile into a single dist/index.html. there
+should be a sunken ship, a school of fish that swims around. a dark
+cave with florescent elements. and a seakelp forest. use a subagent to
+critically review pictures you take of the points of interest and use
+its feedback to improve until all issues raised are minor. you should
+have access to node and playwright if needed.
 
-sorry one more request to squeeze in: can we have a shark that swims through the entire scene?
+sorry one more request to squeeze in: can we have a shark that swims
+through the entire scene?
