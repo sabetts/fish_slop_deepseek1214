@@ -41,6 +41,20 @@ npm test             # same harness; exits non-zero on any failed check
 
 The harness opens `dist/index.html` over `file://` in headless Chromium (SwiftShader), waits for boot, freezes the simulation through `window.__dive`, captures 1440×900 shots of the title, each POI, the shark, cave mouth/chamber/pool, discovery banner, overview and surface view, plus 390×844 mobile shots. It then runs a separate real-start smoke test (click **Begin Dive**, swim, rise, look, reset, toggle sound, discover every POI, boost, collision probes, shark route clearance, WebGL error check) and writes `shots/report.json`.
 
+## Deploying to GitHub Pages
+
+`.github/workflows/deploy-pages.yml` builds `dist/index.html` and publishes the `dist/` folder to GitHub Pages on every push to `main` or `master`, and can also be run manually from the Actions tab.
+
+One-time setup after creating the empty GitHub repository and pushing this branch:
+
+1. Push the repository (`git remote add origin <url>` then `git push -u origin master`, or rename the branch to `main` first if you prefer).
+2. In the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+3. Push again (or run **Deploy GitHub Pages** from the **Actions** tab). The site URL appears in the workflow summary and under **Settings → Pages**.
+
+The workflow asks Pages to enable itself on the first run (`enablement: true`), so on a fresh public repository pushing may be enough; if the first run reports that Pages is not enabled, set **Source** to **GitHub Actions** as above and re-run the workflow.
+
+The workflow uses only the official Pages actions and the repository's zero-dependency build script; it does not need `npm install` or any secrets.
+
 ### Source layout
 
 ```
