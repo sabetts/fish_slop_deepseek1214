@@ -4,6 +4,10 @@ A dependency-free WebGL2 underwater exploration delivered as one self-contained 
 
 Open it by double-clicking — no server, no build step, no network requests, no runtime libraries. Everything you see is generated procedurally at load time from roughly 220 KB of HTML, CSS and JavaScript.
 
+![The Drowned Light — the wreck, kelp forest, fish school, reef shark and cave entrance in one view](docs/overview.jpg)
+
+![The Meridian — a heeled galleon with patched sails, hanging crow's nest and a school of silver fish](docs/wreck.jpg)
+
 ## What is down there
 
 - **The Meridian** — a large, heeled galleon with a curved planked hull, torn and patched sails, a broken main mast with a hanging crow's nest, a snapped foremast, glowing cabin windows, a lantern, portholes, rigging, an anchor and scattered debris.
