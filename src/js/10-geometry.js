@@ -136,6 +136,7 @@ function addBlob(mb, c, r, color, prm, seed, opts = {}) {
   const rough = opts.rough === undefined ? 0.34 : opts.rough;
   const freq = opts.freq || 1.5;
   const colorFn = opts.colorFn || null;
+  const nj = opts.normalJitter === undefined ? 0.32 : opts.normalJitter;
   const sd = seed || 1;
   const grid = [];
   for (let iv = 0; iv <= segsV; iv++) {
@@ -150,7 +151,7 @@ function addBlob(mb, c, r, color, prm, seed, opts = {}) {
       const rr = r * (1 + (n1 - 0.5) * 2 * rough + (ridge - 0.5) * rough * 0.7);
       const pos = [c[0] + dir[0] * rr * sc[0], c[1] + dir[1] * rr * sc[1], c[2] + dir[2] * rr * sc[2]];
       const jitter = vhash(dir, sd);
-      const n = vnorm([dir[0] + jitter[0] * 0.32, dir[1] + jitter[1] * 0.32, dir[2] + jitter[2] * 0.32]);
+      const n = vnorm([dir[0] + jitter[0] * nj, dir[1] + jitter[1] * nj, dir[2] + jitter[2] * nj]);
       const col = colorFn ? colorFn(dir, n1, rr / r, iv / segsV) : color;
       row.push(mb.addRaw(pos, n, col, prm));
     }

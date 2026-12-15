@@ -5,30 +5,39 @@ const KELP = { count: 0, mesh: null, instBuf: null, gl: null, stride: 48 };
 
 function buildKelpBaseMesh(gl) {
   const mb = new MeshBuilder();
-  const segs = 14;
-  const prm = P(0.0, 0.35, 0.2, 0.0);
-  const idx = [];
-  for (let j = 0; j <= segs; j++) {
-    const v = j / segs;
-    idx.push([mb.addRaw([-1, v, 0], [0, 0, 1], [1, 1, 1], prm), mb.addRaw([1, v, 0], [0, 0, 1], [1, 1, 1], prm)]);
+  const segs = 12;
+  const prm = P(0.0, 0.0, 0.0, 0.0);
+  for (const frond of [0, -1, 1, 2]) {
+    const rows = [];
+    for (let j = 0; j <= segs; j++) {
+      const v = j / segs;
+      rows.push([
+        mb.addRaw([-1, v, frond], [0, 0, 1], [1, 1, 1], prm),
+        mb.addRaw([1, v, frond], [0, 0, 1], [1, 1, 1], prm),
+      ]);
+    }
+    for (let j = 0; j < segs; j++) mb.quad(rows[j][0], rows[j][1], rows[j + 1][1], rows[j + 1][0]);
   }
-  for (let j = 0; j < segs; j++) mb.quad(idx[j][0], idx[j][1], idx[j + 1][1], idx[j + 1][0]);
   return mb.build(gl);
+}
+
+function kelpLaneX(z) {
+  return -38 + Math.sin(z * 0.16) * 2.5;
 }
 
 function initKelp(gl) {
   const rng = mulberry32(31337);
   const list = [];
   const tints = [
-    [0.42, 0.46, 0.18], [0.34, 0.42, 0.17], [0.52, 0.5, 0.22], [0.4, 0.48, 0.2],
-    [0.58, 0.52, 0.24], [0.3, 0.4, 0.19], [0.48, 0.44, 0.16],
+    [0.36, 0.42, 0.16], [0.3, 0.38, 0.15], [0.44, 0.44, 0.18], [0.34, 0.4, 0.17],
+    [0.5, 0.46, 0.2], [0.27, 0.36, 0.16], [0.42, 0.38, 0.14], [0.4, 0.45, 0.22],
   ];
   const add = (x, z, hMin, hMax, bendX, bendZ) => {
     const t = tints[(rng() * tints.length) | 0];
     list.push({
-      base: [x, heightAt(x, z) - 0.15, z],
+      base: [x, heightAt(x, z) - 0.28, z],
       height: lerp(hMin, hMax, rng()),
-      width: 0.28 + rng() * 0.32,
+      width: 0.22 + rng() * 0.24,
       phase: rng() * TAU,
       yaw: rng() * TAU,
       tint: cjitter(t, rng, 0.14),
@@ -38,12 +47,12 @@ function initKelp(gl) {
 
   // Main forest: an elliptical grove centred at (-38, 8)
   let guard = 0;
-  while (list.length < 336 && guard++ < 5000) {
+  while (list.length < 352 && guard++ < 9000) {
     const a = rng() * TAU, rr = Math.sqrt(rng());
     const x = -38 + Math.cos(a) * rr * 19.5, z = 8 + Math.sin(a) * rr * 16.5;
     // keep a loose meandering clearing so a diver can weave through
-    const lane = Math.abs(x + 38 - Math.sin(z * 0.22) * 4.5);
-    if (lane < 2.5) continue;
+    const lane = Math.abs(x - kelpLaneX(z));
+    if (lane < 4.9) continue;
     if (cavePathDist2D(x, z) < 6) continue;
     const edge = rr;
     add(x, z, lerp(7.5, 13.8, edge), lerp(11.0, 16.5, edge), undefined, undefined);

@@ -45,6 +45,7 @@ function setupControls() {
 
 function startDive(debug) {
   if (DIVE.started) return;
+  resetPlayer();
   DIVE.started = true;
   DIVE.time = 0;
   APP.startedAt = DIVE.time;
@@ -85,14 +86,15 @@ function computeEnv() {
   const env = {
     dark,
     fog: vlerp(fogOut, FOG_CAVE, dark),
+    skyColor: vlerp(vscale(fogOut, 1.38), FOG_CAVE, dark),
     fogDensity: lerp(0.0172, 0.055, dark),
     ambTop: vlerp(AMB_TOP_OUT, AMB_TOP_CAVE, dark),
     ambBot: vlerp(AMB_BOT_OUT, AMB_BOT_CAVE, dark),
     sunFade: 1 - dark,
-    bloom: lerp(0.46, 0.58, dark),
-    exposure: lerp(1.0, 1.05, dark),
+    bloom: lerp(0.42, 0.44, dark),
+    exposure: lerp(1.0, 0.98, dark),
     snowAlpha: lerp(1.0, 0.38, dark),
-    lampPower: lerp(1.25, 1.6, dark),
+    lampPower: lerp(1.2, 1.25, dark),
   };
   if (APP.envOverride) Object.assign(env, APP.envOverride);
   return env;
@@ -121,7 +123,7 @@ function setLightingUniforms(prog, proj, view, time, env) {
   prog.v3('uSunDir', SUN_DIR).v3('uSunColor', SUN_COLOR);
   prog.v3('uAmbTop', env.ambTop).v3('uAmbBot', env.ambBot);
   prog.v3('uFogColor', env.fog).f('uFogDensity', env.fogDensity).f('uSunFade', env.sunFade);
-  prog.v3('uLampColor', [1.0, 0.92, 0.78]).f('uLampRange', 46).f('uLampPower', env.lampPower);
+  prog.v3('uLampColor', [1.0, 0.92, 0.78]).f('uLampRange', 40).f('uLampPower', env.lampPower);
   prog.v4('uLightPos', APP.lightPos).v4('uLightCol', APP.lightCol);
 }
 
@@ -134,11 +136,12 @@ function updateSim(dt, time) {
     if (boosting && !player.wasBoosting) audioBoost();
     if (player.movedDist > 1.6) DIVE.lockHintDismissed = true;
   } else {
-    // idle breathing camera for the title screen
+    // idle breathing camera for the title screen (portrait phones tilt down to keep the shark clear of the wordmark)
     computeBasis();
+    const portrait = window.innerWidth / Math.max(1, window.innerHeight) < 0.82;
     player.eye = [player.pos[0], player.pos[1] + Math.sin(time * 0.6) * 0.12, player.pos[2]];
     player.yaw = SPAWN.yaw + Math.sin(time * 0.17) * 0.025;
-    player.pitch = SPAWN.pitch + Math.sin(time * 0.23 + 1) * 0.012;
+    player.pitch = SPAWN.pitch + (portrait ? -0.335 : 0) + Math.sin(time * 0.23 + 1) * 0.012;
   }
   player.wasBoosting = boosting;
 
@@ -164,7 +167,8 @@ function render(dt) {
   const aspect = canvas.width / canvas.height;
   const cam = player.eye;
   computeBasis();
-  const proj = m4perspective(68 * PI / 180, aspect, 0.12, 230);
+  const fovY = DIVE.debugFov || (aspect < 1.0 ? Math.min(1.72, 2 * Math.atan(Math.tan(48 * PI / 180) / Math.max(aspect, 0.42))) : 68 * PI / 180);
+  const proj = m4perspective(fovY, aspect, 0.12, 230);
   const view = viewMatrix();
   projMatrixCached = proj; viewMatrixCached = view;
   const time = DIVE.time;
@@ -172,26 +176,30 @@ function render(dt) {
   APP.env = env;
   updateLightUniforms(time);
 
-  beginScene(gl, env.fog);
+  beginScene(gl, env.skyColor || env.fog);
 
   // --- Opaque world ---
   setLightingUniforms(p.world.use(), proj, view, time, env);
-  for (const m of APP.worldMeshes) {
-    gl.bindVertexArray(m.vao);
-    gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+  for (const wm of APP.worldMeshes) {
+    p.world.f('uCaveZone', wm.zone);
+    gl.bindVertexArray(wm.mesh.vao);
+    gl.drawElements(gl.TRIANGLES, wm.mesh.count, gl.UNSIGNED_INT, 0);
   }
   gl.bindVertexArray(null);
 
   // --- Fish ---
   setLightingUniforms(p.fish.use(), proj, view, time, env);
+  p.fish.f('uCaveZone', 1);
   drawFish(gl, p.fish, proj, view, time);
 
   // --- Kelp ---
   setLightingUniforms(p.kelp.use(), proj, view, time, env);
+  p.kelp.f('uCaveZone', 1);
   drawKelp(gl, p.kelp, proj, view, time);
 
   // --- Shark ---
   setLightingUniforms(p.shark.use(), proj, view, time, env);
+  p.shark.f('uCaveZone', 1);
   drawShark(gl, p.shark, proj, view, time);
 
   // --- Water surface seen from below ---
@@ -282,7 +290,8 @@ function debugSetView(name, opts = {}) {
   if (name === 'spawn' || name === 'title') {
     pose = { eye: SPAWN.pos.slice(), yaw: SPAWN.yaw, pitch: SPAWN.pitch };
   } else if (name === 'wreck') {
-    pose = poseLookingAt([-20.0, 8.2, -14.5], [0.0, 5.2, -10.0]);
+    pose = poseLookingAt([-32.0, 12.5, -30.0], [-4.0, 7.2, -11.5]);
+    DIVE.debugFov = 74 * PI / 180;
   } else if (name === 'wreckclose') {
     pose = poseLookingAt([7.2, 4.0, -1.5], [-1.0, 4.6, -11.0]);
   } else if (name === 'fish') {
@@ -299,30 +308,30 @@ function debugSetView(name, opts = {}) {
     let best = 1e9, bestI = 0;
     for (let i = 0; i < sh.path.pos.length; i++) {
       const q = sh.path.pos[i];
-      const d = Math.hypot(q[0] + 6.5, q[1] - 9.3, q[2] - 13.3);
+      const d = Math.hypot(q[0] - 3.2, q[1] - 6.2, q[2] - 13.4);
       if (d < best) { best = d; bestI = i; }
     }
     sh.s = sh.path.cum[bestI];
     updateSharkTransform(0, 0);
     const f = sh.fwd, right = vnorm(vcross(f, [0, 1, 0]));
-    const eye = [sh.pos[0] + right[0] * 3.8 + f[0] * 2.4, sh.pos[1] + 1.0, sh.pos[2] + right[2] * 3.8 + f[2] * 2.4];
-    const target = [sh.pos[0] + f[0] * 0.15, sh.pos[1] - 0.1, sh.pos[2] + f[2] * 0.15];
+    const eye = [sh.pos[0] - right[0] * 4.2 + f[0] * 1.5, sh.pos[1] + 1.18, sh.pos[2] - right[2] * 4.2 + f[2] * 1.5];
+    const target = [sh.pos[0] + f[0] * 0.2, sh.pos[1] + 0.08, sh.pos[2] + f[2] * 0.2];
     pose = poseLookingAt(eye, target);
   } else if (name === 'kelp') {
-    pose = poseLookingAt([-41.9, 5.5, 25.0], [-40.2, 8.2, 8.0]);
+    pose = poseLookingAt([kelpLaneX(27.0), 6.9, 27.0], [kelpLaneX(10.5), 8.2, 10.5]);
   } else if (name === 'kelpwide') {
     pose = poseLookingAt([-22.0, 9.5, 24.0], [-39.0, 6.0, 7.0]);
   } else if (name === 'cavemouth') {
-    pose = poseLookingAt([11.8, 6.6, 2.4], [20.4, 5.0, -12.4]);
+    pose = poseLookingAt([10.2, 7.2, 7.8], [21.3, 5.3, -11.9]);
   } else if (name === 'cave') {
-    pose = poseLookingAt([28.8, 5.25, -23.4], [35.5, 4.6, -37.5]);
+    pose = poseLookingAt([33.0, 5.8, -31.9], [35.8, 4.5, -39.1]);
   } else if (name === 'cavepool') {
     const pool = CAVE.pool;
-    pose = poseLookingAt([33.2, 5.0, -31.0], [pool[0], pool[1] + 1.5, pool[2] - 0.5]);
+    pose = poseLookingAt([34.3, 5.2, -32.1], [35.45, 4.25, -39.2]);
   } else if (name === 'overview') {
-    pose = poseLookingAt([17.0, 15.5, 27.0], [-10.0, 4.0, -8.0]);
+    pose = poseLookingAt([-12.0, 15.5, 28.0], [0.0, 5.0, -9.0]);
   } else if (name === 'surface') {
-    pose = poseLookingAt([2.0, 10.0, 16.0], [-2.0, 21.0, 4.0]);
+    pose = poseLookingAt([kelpLaneX(25.3), 4.8, 25.3], [kelpLaneX(12.0), 18.0, 12.0]);
   }
   if (opts.eye) pose.eye = opts.eye.slice();
   if (opts.target) pose = poseLookingAt(pose.eye, opts.target);
@@ -332,6 +341,8 @@ function debugSetView(name, opts = {}) {
   player.eye = pose.eye.slice();
   computeBasis();
   DIVE.hintAlpha = 0;
+  const viewFov = { wreck: 74, cavemouth: 74, cave: 76, cavepool: 78, 'cave-discovery': 78 }[name] || 0;
+  DIVE.debugFov = (opts.fov || viewFov) * PI / 180;
   if (opts.markFound) {
     for (const id of opts.markFound) {
       const poi = HUD.pois.find((p) => p.id === id);
@@ -371,7 +382,7 @@ function debugState() {
     pois: HUD.pois.map((p) => ({ id: p.id, found: p.found })),
     centroid: school.centroid.slice(),
     shark: { pos: SHARK.pos.slice(), fwd: SHARK.fwd.slice(), s: SHARK.s },
-    worldTris: APP.worldMeshes.reduce((a, m) => a + (m.tris || 0), 0),
+    worldTris: APP.worldMeshes.reduce((a, m) => a + ((m.mesh && m.mesh.tris) || 0), 0),
     worldMeshes: APP.worldMeshes.length,
     drawCalls: 9 + ATMO.rayCount * 0 + 1 + 1 + 1 + 1 + 1 + 1 + 4,
     lightCount: APP.lights.length,
@@ -427,7 +438,7 @@ function debugCollisionCheck() {
     const p = [sm.pos[0] - sm.U[0] * sm.r * 0.84, sm.pos[1], sm.pos[2] - sm.U[2] * sm.r * 0.84];
     setPlayerPose(p, 0, 0); collideDiver(0.05);
     const ns = nearestCaveSample(player.pos);
-    tests.push({ name: 'cave-corridor', pass: ns.radialDist <= ns.sample.r * 0.68 + 0.03, detail: (ns.radialDist / ns.sample.r).toFixed(2) + 'R' });
+    tests.push({ name: 'cave-corridor', pass: ns.radialDist <= ns.sample.r * 0.62 + 0.03, detail: (ns.radialDist / ns.sample.r).toFixed(2) + 'R' });
   }
   // ship hull: approach from open water and try to push into the hull
   {
@@ -492,7 +503,10 @@ function boot() {
     const decor = buildDecor(gl);
     const ship = buildShip(gl);
     const cave = buildCave(gl);
-    APP.worldMeshes = [terrain, decor, ship, cave];
+    APP.worldMeshes = [
+      { mesh: terrain, zone: 0 }, { mesh: decor, zone: 0 }, { mesh: ship, zone: 0 },
+      { mesh: cave.interior, zone: 1 }, { mesh: cave.exterior, zone: 0 },
+    ];
     initAtmosphere(gl);
     initFish(gl);
     initKelp(gl);

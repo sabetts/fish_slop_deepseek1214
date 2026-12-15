@@ -46,6 +46,7 @@ uniform vec3 uAmbTop;
 uniform vec3 uAmbBot;
 uniform vec3 uFogColor;
 uniform vec3 uLampColor;
+uniform float uCaveZone;
 uniform float uTime;
 uniform float uFogDensity;
 uniform float uSunFade;
@@ -62,10 +63,17 @@ void main() {
   vec3 N = normalize(vN);
   vec3 V = normalize(uCamPos - vPos);
   vec3 base = vColor;
-  vec3 lit = base * mix(uAmbBot, uAmbTop, clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
+  // World-space cave mask: the grotto stays dark and un-sunlit even when viewed from outside.
+  // Only front-facing interior surfaces (and only when seen from inside/at the mouth) use the dark cave grade.
+  // Back faces glimpsed through gaps in the exterior boulders shade as ordinary sunlit slate rock.
+  float caveFacing = smoothstep(-0.2, 0.15, dot(normalize(vN), V));
+  float caveMask = uCaveZone * smoothstep(21.5, 26.0, vPos.x) * smoothstep(8.5, 13.0, -vPos.z) * caveFacing;
+  vec3 ambTop = mix(uAmbTop, vec3(0.03, 0.048, 0.075), caveMask);
+  vec3 ambBot = mix(uAmbBot, vec3(0.011, 0.017, 0.026), caveMask);
+  vec3 lit = base * mix(ambBot, ambTop, clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
 
   float ndl = max(dot(N, uSunDir), 0.0);
-  vec3 sun = uSunColor * uSunFade;
+  vec3 sun = uSunColor * (uSunFade * (1.0 - 0.95 * caveMask));
   lit += base * sun * ndl * 0.7;
 
   float cw = vParams.y * smoothstep(0.05, 0.7, N.y) * exp(-max(vPos.y, 0.0) * 0.055);
@@ -81,7 +89,7 @@ void main() {
     vec3 L = uLightPos[i].xyz - vPos;
     float d = length(L);
     float att = clamp(1.0 - d / radius, 0.0, 1.0);
-    att *= att;
+    att = pow(att, 2.3);
     float wrap = max(dot(N, L / max(d, 0.001)), 0.0) * 0.78 + 0.22;
     lit += base * uLightCol[i].rgb * uLightCol[i].a * att * wrap;
   }
@@ -108,9 +116,11 @@ void main() {
   lit += base * vParams.x * pulse;
 
   float d = length(vPos - uCamPos);
-  float f = d * uFogDensity;
+  float fd = mix(uFogDensity, 0.06, caveMask);
+  float f = d * fd;
   float fog = 1.0 - exp(-f * f);
-  lit = mix(lit, uFogColor, clamp(fog, 0.0, 1.0));
+  vec3 fogCol = mix(uFogColor, vec3(0.005, 0.011, 0.02), caveMask);
+  lit = mix(lit, fogCol, clamp(fog, 0.0, 1.0));
 
   outColor = vec4(clamp(lit, 0.0, 1.0), 1.0);
 }
@@ -194,8 +204,7 @@ void main() {
 // --- Kelp (instanced ribbons, vertex-animated) ------------------------------
 const KELP_VS = `#version 300 es
 precision highp float;
-layout(location=0) in vec3 aPos;
-layout(location=1) in vec3 aNormal;
+layout(location=0) in vec3 aPos; // side (-1..1), raw v, frond id (0 main, -1/+1 side fronds, 2 stipe)
 layout(location=4) in vec3 iBase;
 layout(location=5) in vec4 iShape; // height, width, phase, yaw
 layout(location=6) in vec3 iTint;
@@ -211,36 +220,59 @@ out vec3 vColor;
 out vec4 vParams;
 
 void main() {
-  float v = aPos.y;
   float side = aPos.x;
+  float rawV = aPos.y;
+  float frond = aPos.z;
   float height = iShape.x;
   float width = iShape.y;
   float phase = iShape.z;
   float yaw = iShape.w;
   vec2 wd = vec2(cos(yaw), sin(yaw));
 
-  float blade = 0.22 + 0.78 * pow(max(sin(v * 3.14159), 0.0), 0.55);
-  blade *= 0.86 + 0.14 * sin(v * 43.0 + phase * 2.0);
+  float v = rawV;
+  float wf = 1.0;
+  float lateral = 0.0;
+  float ph = phase;
+  if (frond > 0.5 && frond < 1.5) {
+    wf = 0.58; ph = phase + 1.9; lateral = 0.03 + 0.34 * v;
+  } else if (frond < -0.5 && frond > -1.5) {
+    wf = 0.52; ph = phase + 3.4; lateral = -(0.03 + 0.3 * v);
+  } else if (frond > 1.5) {
+    wf = 0.115; ph = phase + 0.4; lateral = 0.0;
+  }
 
-  float swayX = iBend.x * v * v * 2.4
-    + sin(uTime * 0.72 + phase + v * 2.5) * (0.16 + 0.85 * v)
-    + sin(uTime * 1.55 + phase * 1.7 + v * 5.4) * 0.16 * v;
-  float swayZ = iBend.y * v * v * 2.4
-    + cos(uTime * 0.61 + phase * 1.3 + v * 2.1) * (0.14 + 0.72 * v)
-    + cos(uTime * 1.31 + phase * 0.6 + v * 4.3) * 0.13 * v * v;
+  // All ribbons share one root at the seabed; the base flares into a holdfast-like clump.
+  float baseBulb = (1.0 - smoothstep(0.0, 0.085, v)) * 0.85;
+  float blade = 0.16 + 0.84 * pow(max(sin(v * 3.14159), 0.0), 0.6);
+  blade *= 0.88 + 0.12 * sin(v * 49.0 + phase * 2.0);
+  float widthScale = (frond > 1.5) ? 1.0 : (blade + baseBulb);
+
+  float yawF = yaw + ((frond > 0.5 && frond < 1.5) ? 0.6 : ((frond < -0.5 && frond > -1.5) ? -0.6 : 0.0));
+  vec2 wd2 = vec2(cos(yawF), sin(yawF));
+
+  float swayX = iBend.x * v * v * 2.2
+    + sin(uTime * 0.72 + ph + v * 2.5) * (0.14 + 0.8 * v)
+    + sin(uTime * 1.55 + ph * 1.7 + v * 5.4) * 0.15 * v;
+  float swayZ = iBend.y * v * v * 2.2
+    + cos(uTime * 0.61 + ph * 1.3 + v * 2.1) * (0.12 + 0.68 * v)
+    + cos(uTime * 1.31 + ph * 0.6 + v * 4.3) * 0.12 * v * v;
 
   vec3 p = iBase;
   p.y += v * height;
-  p.xz += wd * (side * width * blade);
+  p.xz += wd * (lateral * width) + wd2 * (side * width * wf * widthScale);
   p.x += swayX;
   p.z += swayZ;
+  p.y -= abs(lateral) * 0.35 * v;
 
-  vec3 n = normalize(vec3(wd.x * side * 0.62, 0.78, wd.y * side * 0.62));
-  float shade = mix(0.42, 1.0, smoothstep(0.0, 0.55, v));
+  vec3 n = normalize(vec3(wd2.x * side * 0.62, 0.78, wd2.y * side * 0.62));
+  float shade = mix(0.24, 1.04, smoothstep(0.0, 0.62, v));
+  if (frond > 1.5) shade *= 0.58;
+  else if (frond > 0.5 || frond < -0.5) shade *= 0.9 + 0.1 * sin(v * 31.0 + phase);
+
   vColor = iTint * shade;
   vPos = p;
   vN = n;
-  vParams = vec4(0.0, 0.35, 0.22, 0.0);
+  vParams = vec4(0.045, 0.32, 0.2, 0.0);
   gl_Position = uProj * uView * vec4(p, 1.0);
 }
 `;
@@ -451,13 +483,13 @@ uniform float uFogDensity;
 out vec4 outColor;
 void main() {
   float r = length(vUV);
-  float ring = (1.0 - smoothstep(0.84, 1.0, r)) * smoothstep(0.52, 0.9, r);
-  float fill = (1.0 - smoothstep(0.80, 1.0, r)) * 0.10;
-  float hi = exp(-pow((vUV.x + 0.32) * 5.5, 2.0) - pow((vUV.y - 0.34) * 5.5, 2.0));
-  vec3 col = vColor.rgb * (ring * 0.8 + fill) + vec3(0.78, 0.95, 1.0) * hi * 1.5;
+  float ring = (1.0 - smoothstep(0.82, 1.0, r)) * smoothstep(0.5, 0.88, r);
+  float fill = (1.0 - smoothstep(0.78, 1.0, r)) * 0.045;
+  float hi = exp(-pow((vUV.x + 0.32) * 6.0, 2.0) - pow((vUV.y - 0.34) * 6.0, 2.0));
+  vec3 col = vColor.rgb * (ring * 0.5 + fill) + vec3(0.72, 0.92, 1.0) * hi * 1.15;
   float f = vDist * uFogDensity * 0.85;
   float fog = exp(-f * f);
-  outColor = vec4(col * vColor.a * fog, 1.0);
+  outColor = vec4(col * vColor.a * 0.8 * fog, 1.0);
 }
 `;
 
@@ -535,7 +567,7 @@ out vec4 outColor;
 void main() {
   vec3 c = texture(uScene, vUV).rgb;
   float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  float k = smoothstep(0.70, 0.96, lum);
+  float k = smoothstep(0.72, 0.97, lum);
   outColor = vec4(c * k, 1.0);
 }
 `;
@@ -582,7 +614,7 @@ void main() {
   c = mix(c, c * vec3(0.95, 1.0, 1.035) + vec3(0.0, 0.008, 0.013), 0.85 * (1.0 - uCave));
   vec2 q = vUV - 0.5;
   float vig = smoothstep(0.32, 0.86, length(q * vec2(1.0, 0.9)));
-  c *= 1.0 - vig * 0.42;
+  c *= 1.0 - vig * 0.46;
   c += (hash12(vUV * uResolution + fract(uTime) * 91.7) - 0.5) * 0.016;
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }

@@ -81,14 +81,15 @@ function initFish(gl) {
     const a = rng() * TAU, rr = Math.pow(rng(), 0.55) * 6.5;
     school.px[i] = -8 + Math.cos(a) * rr * 1.45;
     school.py[i] = 6.9 + (rng() - 0.5) * 3.0 + Math.sin(a) * 0.5;
-    school.pz[i] = 3.0 + Math.sin(a) * rr * 0.95;
+    school.pz[i] = 3.6 + Math.sin(a) * rr * 0.95;
     school.vx[i] = (rng() - 0.5) * 1.5 + 1.2;
     school.vy[i] = (rng() - 0.5) * 0.3;
     school.vz[i] = (rng() - 0.5) * 1.5 - 1.6;
     school.phase[i] = rng() * TAU;
-    school.scale[i] = 0.85 + rng() * 0.45;
-    const warm = rng() < 0.08;
-    const t = warm ? [1.0, 0.86, 0.68] : [0.93 + rng() * 0.08, 0.97 + rng() * 0.05, 1.0];
+    school.scale[i] = rng() < 0.13 ? 1.2 + rng() * 0.32 : 0.72 + rng() * 0.5;
+    const pick = rng();
+    const warm = pick < 0.11;
+    const t = warm ? [1.0, 0.85 + rng() * 0.08, 0.64] : (pick < 0.27 ? [0.74 + rng() * 0.1, 0.86 + rng() * 0.08, 0.98] : [0.93 + rng() * 0.08, 0.97 + rng() * 0.05, 1.0]);
     school.tint[i * 3] = t[0]; school.tint[i * 3 + 1] = t[1]; school.tint[i * 3 + 2] = t[2];
   }
   reefFish.length = 0;
@@ -125,7 +126,7 @@ function initFish(gl) {
 function fishGoal(t, out) {
   out[0] = -8 + 16 * Math.sin(t * 0.075);
   out[1] = 6.5 + 1.9 * Math.sin(t * 0.11 + 0.7);
-  out[2] = -4 + 8.5 * Math.cos(t * 0.06);
+  out[2] = -1.5 + 8.5 * Math.cos(t * 0.06);
 }
 
 const _goal = [0, 0, 0];
@@ -157,13 +158,14 @@ function updateSchool(dt, time, sharkPos, playerPos) {
       }
     }
     ax += sepX * 2.5; ay += sepY * 3.0; az += sepZ * 2.5;
+    const breaker = i % 11 === 0 ? 0.32 : 1.0;
     if (cnt > 0) {
-      ax += (aliX / cnt - vx[i]) * 1.15;
-      ay += (aliY / cnt - vy[i]) * 1.15;
-      az += (aliZ / cnt - vz[i]) * 1.15;
-      ax += (cohX / cnt - x) * 0.42;
-      ay += (cohY / cnt - y) * 0.42;
-      az += (cohZ / cnt - z) * 0.42;
+      ax += (aliX / cnt - vx[i]) * 1.15 * breaker;
+      ay += (aliY / cnt - vy[i]) * 1.15 * breaker;
+      az += (aliZ / cnt - vz[i]) * 1.15 * breaker;
+      ax += (cohX / cnt - x) * 0.42 * breaker;
+      ay += (cohY / cnt - y) * 0.42 * breaker;
+      az += (cohZ / cnt - z) * 0.42 * breaker;
     }
     // goal attraction: the school constantly drifts along its roaming loop
     const tgx = gx - x, tgy = gy - y, tgz = gz - z;
@@ -205,9 +207,9 @@ function updateSchool(dt, time, sharkPos, playerPos) {
       const col = SHIP.colliders[c];
       const dx = x - col.c[0], dy = y - col.c[1], dz = z - col.c[2];
       const d = Math.hypot(dx, dy, dz);
-      const lim = col.r + 1.8;
+      const lim = col.r + 2.3;
       if (d < lim) {
-        const f = (1 - d / lim) * 14;
+        const f = (1 - d / lim) * 17;
         ax += dx / (d + 0.1) * f; ay += dy / (d + 0.1) * f * 0.6; az += dz / (d + 0.1) * f;
       }
     }
@@ -244,12 +246,25 @@ function updateFishInstances(time) {
   for (let i = 0; i < n; i++) {
     const o = i * 16;
     const sp = Math.hypot(vx[i], vy[i], vz[i]) + 1e-5;
+    const ph = phase[i];
+    // per-fish heading wobble so the school never looks like aligned stamps
+    const headOff = 0.3 * Math.sin(ph * 1.7 + time * 0.55 + i * 0.6) + (i % 7 === 0 ? 0.28 * Math.sin(time * 0.8 + ph) : 0.0);
+    const ca = Math.cos(headOff), sa = Math.sin(headOff);
+    const fwx = (vx[i] / sp) * ca - (vz[i] / sp) * sa;
+    const fwz = (vx[i] / sp) * sa + (vz[i] / sp) * ca;
+    const fwy = vy[i] / sp * 0.8 + 0.06 * Math.sin(time * 0.9 + ph * 2.3);
+    // bank the fish around its forward axis
+    const bank = 0.42 * Math.sin(ph * 2.3 + time * 1.15 + i);
+    const rx = -fwz, rz = fwx;
+    const rl = Math.hypot(rx, rz) + 1e-5;
+    const ux = (rx / rl) * bank, uz = (rz / rl) * bank;
+    const ul = Math.hypot(ux, 1.0, uz);
     data[o] = px[i]; data[o + 1] = py[i]; data[o + 2] = pz[i];
-    data[o + 3] = scale[i]; data[o + 4] = phase[i]; data[o + 5] = 0.10 + 0.04 * Math.sin(phase[i]);
-    data[o + 6] = 0.035 * Math.sin(time * 0.7 + phase[i] * 2.0);
+    data[o + 3] = scale[i]; data[o + 4] = ph; data[o + 5] = 0.075 + 0.065 * Math.abs(Math.sin(ph * 1.9));
+    data[o + 6] = 0.03 * Math.sin(time * 0.55 + ph * 2.0);
     data[o + 7] = tint[i * 3]; data[o + 8] = tint[i * 3 + 1]; data[o + 9] = tint[i * 3 + 2];
-    data[o + 10] = vx[i] / sp; data[o + 11] = vy[i] / sp; data[o + 12] = vz[i] / sp;
-    data[o + 13] = 0.0; data[o + 14] = 1.0; data[o + 15] = 0.0;
+    data[o + 10] = fwx; data[o + 11] = fwy; data[o + 12] = fwz;
+    data[o + 13] = ux / ul; data[o + 14] = 1.0 / ul; data[o + 15] = uz / ul;
   }
   for (let k = 0; k < reefFish.length; k++) {
     const f = reefFish[k];

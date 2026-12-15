@@ -5,11 +5,11 @@ const SUN_DIR = vnorm([-0.36, 0.84, 0.40]);
 const SUN_COLOR = [0.95, 0.90, 0.80];
 const AMB_TOP_OUT = [0.14, 0.29, 0.32];
 const AMB_BOT_OUT = [0.035, 0.095, 0.125];
-const FOG_OUT_DEEP = [0.07, 0.27, 0.32];
-const FOG_OUT_HIGH = [0.10, 0.35, 0.39];
-const FOG_CAVE = [0.006, 0.013, 0.024];
-const AMB_TOP_CAVE = [0.03, 0.05, 0.075];
-const AMB_BOT_CAVE = [0.013, 0.02, 0.032];
+const FOG_OUT_DEEP = [0.082, 0.295, 0.35];
+const FOG_OUT_HIGH = [0.105, 0.36, 0.41];
+const FOG_CAVE = [0.006, 0.014, 0.028];
+const AMB_TOP_CAVE = [0.036, 0.058, 0.09];
+const AMB_BOT_CAVE = [0.012, 0.019, 0.03];
 
 const ATMO = {
   quads: null,

@@ -105,7 +105,7 @@ function updateHud(dt, time, cave) {
   // Zone label
   let zone = 'Open Water';
   const dc = caveDarkness(cam);
-  if (dc > 0.12 || (cam[0] > 21 && cam[2] < -11 && cam[1] < 12)) zone = 'Luminous Grotto';
+  if (dc > 0.12 || (cam[0] > 21 && cam[2] < -11 && cam[1] < 12) || cavePathDist2D(cam[0], cam[2]) < 15.5) zone = 'Luminous Grotto';
   else if (Math.hypot(cam[0] + 38, cam[2] - 8) < 22) zone = 'Kelp Cathedral';
   else if (Math.hypot(cam[0], cam[2] + 10) < 21) zone = 'The Meridian';
   if (zone !== HUD.lastZone) { e.zone.textContent = zone; HUD.lastZone = zone; }
@@ -157,7 +157,7 @@ function updateHud(dt, time, cave) {
     // compass marker
     const bearing = Math.atan2(dx, -dz);
     const rel = wrapAngle(bearing - heading);
-    const relClamped = clamp(rel, -span * 0.94, span * 0.94);
+    const relClamped = clamp(rel, -span * 0.8, span * 0.8);
     const compPct = 50 + (relClamped / span) * 50;
     poi.comp.style.left = compPct.toFixed(2) + '%';
     poi.comp.style.display = poi.found ? 'none' : 'flex';
@@ -192,7 +192,7 @@ function updateHud(dt, time, cave) {
       sx = (ndcX * 0.5 + 0.5) * W;
       sy = (0.5 - ndcY * 0.5) * H;
     }
-    poi.markerLabel.textContent = `${poi.name} ? ${Math.max(0, Math.round(dist))} m`;
+    poi.markerLabel.innerHTML = `${poi.name}<span class="marker-arrow"></span>${Math.max(0, Math.round(dist))} m`;
     markerItems.push({ poi, sx, sy, offscreen });
   }
 
@@ -213,7 +213,7 @@ function updateHud(dt, time, cave) {
     const inList = uiLeftBlock && it.sx < 292 && it.sy > H * 0.34 && it.sy < H * 0.68;
     const nearReticle = !it.offscreen && Math.hypot(it.sx - W / 2, it.sy - H / 2) < 110;
     const inTopUi = it.sy < 150 && it.sx > W * 0.22 && it.sx < W * 0.78;
-    it.hidden = nearReticle || inList || inTopUi;
+    it.hidden = nearReticle || inList || inTopUi || W < 700 || !it.offscreen;
     it.poi.marker.style.display = it.hidden ? 'none' : 'flex';
     it.poi.marker.classList.toggle('is-offscreen', it.offscreen);
     it.poi.marker.classList.toggle('is-near', false);
@@ -223,6 +223,8 @@ function updateHud(dt, time, cave) {
   const visibleMarkers = markerItems.filter((it) => !it.hidden).sort((a, b) => a.sy - b.sy);
   for (let i = 0; i < visibleMarkers.length; i++) {
     const a = visibleMarkers[i];
+    // On-screen waypoints show only a diamond; labels are reserved for edge markers.
+    if (!a.offscreen) a.poi.marker.classList.add('is-tight');
     for (let j = 0; j < i; j++) {
       const b = visibleMarkers[j];
       if (Math.abs(a.sx - b.sx) < 200 && Math.abs(a.sy - b.sy) < 26) { a.poi.marker.classList.add('is-tight'); break; }
@@ -238,6 +240,10 @@ function updateHud(dt, time, cave) {
     const show = DIVE.started && !DIVE.isTouch && !input.pointerLocked && !DIVE.debug && !DIVE.lockHintDismissed;
     e.lockHint.classList.toggle('show', show);
   }
+  const th = document.getElementById('touch-hint');
+  if (th) th.classList.toggle('is-faded', DIVE.hintAlpha < 0.03);
+  const ret = document.querySelector('.reticle');
+  if (ret) ret.style.display = DIVE.debug ? 'none' : '';
 }
 
 let projMatrixCached = null;

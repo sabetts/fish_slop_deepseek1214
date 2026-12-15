@@ -37,6 +37,7 @@ async function waitReady(page) {
 }
 
 const shot = async (page, name, opts, viewName) => {
+  if (opts.fresh) await page.evaluate(() => window.__dive.resetDiscoveries());
   const st = await page.evaluate(([n, o]) => window.__dive.setView(n, o), [viewName || name, opts]);
   await page.waitForTimeout(260);
   await page.screenshot({ path: join(outDir, `${name}.png`) });
@@ -67,7 +68,7 @@ const VIEWS = [
   ['cavemouth', { markFound: ['wreck', 'kelp'] }],
   ['cave', { markFound: ['wreck', 'kelp', 'cave'] }],
   ['cavepool', { markFound: ['wreck', 'kelp'] }],
-  ['overview', { markFound: ['wreck', 'kelp'] }],
+  ['overview', { markFound: [], fresh: true }],
   ['surface', { markFound: ['wreck', 'kelp'] }],
 ];
 for (const [name, opts] of VIEWS) {
@@ -142,7 +143,7 @@ checks.look = { pass: Math.abs(sl.yaw - s2.yaw) > 0.3 && sl.pitch < s2.pitch, dy
 // reset button
 await tp.evaluate(() => document.getElementById('btn-reset').click());
 const sr = await tp.evaluate(() => window.__dive.step(0.05));
-checks.reset = { pass: Math.hypot(sr.pos[0] - 0, sr.pos[2] - 18.5) < 0.3 && Math.abs(sr.pos[1] - 8.6) < 0.4, pos: sr.pos.map((v) => +v.toFixed(2)) };
+checks.reset = { pass: Math.hypot(sr.pos[0] - 1, sr.pos[2] - 24) < 0.3 && Math.abs(sr.pos[1] - 10.2) < 0.4, pos: sr.pos.map((v) => +v.toFixed(2)) };
 // audio toggle
 checks.audioToggle = await tp.evaluate(() => {
   const b = document.getElementById('btn-audio');

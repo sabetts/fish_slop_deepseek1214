@@ -161,7 +161,7 @@ function collideDiver(dt) {
   let engaged = false;
   if (ns && ns.sample.depth > 0.15 && ns.radialDist < ns.sample.r * 0.86) {
     engaged = true;
-    const lim = ns.sample.r * 0.68;
+    const lim = ns.sample.r * 0.62;
     if (ns.radialDist > lim) {
       const s = lim / (ns.radialDist || 1e-5);
       const nx = ns.rx * s, ny = ns.ry * s, nz = ns.rz * s;

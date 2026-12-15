@@ -28,11 +28,12 @@ function shipTransomZ(x) {
   return 11.22 + 0.34 * Math.cos(t * PI * 0.5) + 0.1;
 }
 
+const SHIP_SCALE = 1.28;
 const SHIP = {
-  pos: [0.0, 0.0, -10.0],
+  pos: [-3.5, 0.0, -10.0],
   yaw: 0.62,
-  roll: 0.24,
-  pitch: -0.075,
+  roll: 0.4,
+  pitch: -0.085,
   matrix: null,
   colliders: [],
   lanternWorld: [0, 0, 0],
@@ -43,10 +44,10 @@ const SHIP = {
 const WOOD_DARK = [0.24, 0.16, 0.10];
 const WOOD_MID = [0.40, 0.28, 0.17];
 const WOOD_LIGHT = [0.52, 0.38, 0.24];
-const SAIL_CLOTH = [0.82, 0.78, 0.66];
+const SAIL_CLOTH = [0.75, 0.7, 0.57];
 const ALGAE_GREEN = [0.30, 0.40, 0.26];
 
-function addSail(mb, cx, topY, z, width, heights, seed, swayAmt, billow = 0.4) {
+function addSail(mb, cx, topY, z, width, heights, seed, swayAmt, billow = 0.4, holes = [], moss = 0.75) {
   const cols = heights.length;
   const rows = [0.0, 0.11, 0.22, 0.33, 0.38, 0.44, 0.56, 0.62, 0.72, 0.85, 1.0];
   const rng = mulberry32(seed);
@@ -59,20 +60,24 @@ function addSail(mb, cx, topY, z, width, heights, seed, swayAmt, billow = 0.4) {
       const fr = rows[j];
       const y = topY - fr * heights[i] + Math.sin(u * 9 + seed) * 0.05 * fr;
       const x = cx + (u - 0.5) * width * (1 - 0.07 * fr * fr) + Math.sin(fr * 5 + seed + i) * 0.04 * fr;
-      const zz = z - Math.sin(u * PI) * billow * (0.35 + 0.65 * fr) - Math.sin(fr * PI * 1.3 + i * 0.8) * 0.10 * fr;
-      let col = cmix(SAIL_CLOTH, [0.90, 0.86, 0.74], 1 - fr);
-      col = cmix(col, [0.46, 0.52, 0.40], smoothstep(0.35, 1.0, fr) * 0.75);
-      if (j === stripeLo || j === stripeHi) col = cmix(col, [0.56, 0.26, 0.21], 0.62);
+      const zz = z - Math.sin(u * PI) * billow * (0.3 + 0.7 * fr) - Math.sin(fr * PI * 1.2 + i * 0.9) * 0.14 * fr - Math.sin(u * PI * 3.0 + fr * 2.4 + seed) * 0.2 * fr;
+      let col = cmix(SAIL_CLOTH, [0.82, 0.77, 0.64], 1 - fr);
+      col = cmix(col, [0.44, 0.5, 0.39], smoothstep(0.3, 1.0, fr) * moss);
+      if (j === stripeLo || j === stripeHi) col = cmix(col, [0.48, 0.29, 0.21], 0.6);
       // grime patches
-      col = cscale(col, 0.9 + rng() * 0.14);
-      const n = vnorm([(0.5 - u) * 0.4, 0.25, 1.0]);
+      col = cscale(col, (0.88 + rng() * 0.12) * (0.9 + 0.14 * Math.sin(u * PI * 4.0 + fr * 2.0 + seed)));
+      const fold = Math.cos(fr * 8.0 + i * 1.35 + seed) * (0.2 + 0.6 * fr);
+      const n = vnorm([(0.5 - u) * 0.85 + Math.sin(u * 8.0 + seed) * 0.18, 0.22 + 0.32 * fold, 1.0]);
       const sway = 0.025 + swayAmt * Math.pow(fr, 1.8);
-      row.push(mb.addRaw([x, y, zz], n, col, P(0, 0.25, 0.05, sway)));
+      row.push(mb.addRaw([x, y, zz], n, col, P(0.07, 0.25, 0.04, sway)));
     }
     grid.push(row);
   }
   for (let i = 0; i < cols - 1; i++) {
     for (let j = 0; j < rows.length - 1; j++) {
+      let torn = false;
+      for (const [ci, fromRow] of holes) { if (ci === i && j >= fromRow) { torn = true; break; } }
+      if (torn) continue;
       mb.quad(grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]);
     }
   }
@@ -119,9 +124,9 @@ function buildShip(gl) {
 
   // World placement
   const sandY = heightAt(SHIP.pos[0], SHIP.pos[2]);
-  const origin = [SHIP.pos[0], sandY + 2.02, SHIP.pos[2]];
+  const origin = [SHIP.pos[0], sandY + 2.62, SHIP.pos[2]];
   const M = m4mul(m4translate(origin[0], origin[1], origin[2]),
-    m4mul(m4rotY(SHIP.yaw), m4mul(m4rotZ(SHIP.roll), m4rotX(SHIP.pitch))));
+    m4mul(m4rotY(SHIP.yaw), m4mul(m4rotZ(SHIP.roll), m4mul(m4rotX(SHIP.pitch), m4scale(SHIP_SCALE, SHIP_SCALE, SHIP_SCALE)))));
   SHIP.matrix = M;
   SHIP.origin = origin;
   mb.setTransform(M);
@@ -271,8 +276,7 @@ function buildShip(gl) {
     for (let i = -2; i <= 2; i++) {
       addBox(mb, [0.1 + i * 0.34, shipDeckY(0.8) + 0.51, 0.9], [0.035, 0.035, 1.1], [0.44, 0.32, 0.2], P(0, 0.6, 0.08));
     }
-    // forecastle hatch and capstan
-    addBox(mb, [0, shipDeckY(-8) + 0.2, -8.2], [0.78, 0.26, 0.95], [0.3, 0.21, 0.13], P(0, 0.65, 0.06));
+    // capstan
     addCylinder(mb, [0, shipDeckY(-5.2), -5.2], [0, shipDeckY(-5.2) + 0.8, -5.2], 0.28, 0.2, 8, [0.34, 0.24, 0.15], P(0, 0.65, 0.07));
     addCylinder(mb, [0, shipDeckY(-5.2) + 0.72, -5.2], [0, shipDeckY(-5.2) + 1.0, -5.2], 0.46, 0.42, 8, [0.4, 0.28, 0.17], P(0, 0.65, 0.07));
   }
@@ -321,16 +325,16 @@ function buildShip(gl) {
 
   // ---- Masts, yards, sails --------------------------------------------------
   const mainBase = [0, 1.3, 0.0];
-  const main = addMast(mb, mainBase, 11.8, [0.025, 0.01], 0.34, 0.19, false, 11);
+  const main = addMast(mb, mainBase, 9.6, [0.038, 0.012], 0.34, 0.19, true, 11);
   const foreBase = [0, 1.85, -6.3];
-  const fore = addMast(mb, foreBase, 5.7, [0.05, -0.055], 0.3, 0.21, true, 21);
+  const fore = addMast(mb, foreBase, 5.1, [0.06, -0.06], 0.3, 0.21, true, 21);
   const mizzenBase = [0, 1.95, 6.5];
-  const mizzen = addMast(mb, mizzenBase, 8.8, [-0.02, 0.07], 0.26, 0.15, false, 31);
+  const mizzen = addMast(mb, mizzenBase, 9.2, [-0.035, 0.08], 0.26, 0.15, false, 31);
 
   // Main yard + crow's nest
-  const yardMainY = main.base[1] + 8.0;
+  const yardMainY = main.base[1] + 6.9;
   addCylinder(mb, [-3.6, yardMainY, 0.08], [3.6, yardMainY + 0.28, 0.08], 0.14, 0.11, 7, WOOD_MID, P(0, 0.6, 0.07));
-  const nestY = main.base[1] + 9.7;
+  const nestY = main.base[1] + 8.15;
   addCylinder(mb, [0, nestY, 0], [0, nestY + 0.22, 0], 1.05, 1.0, 10, WOOD_DARK, P(0, 0.55, 0.06));
   for (const s of [0, 1, 2, 3, 4, 5]) {
     const a = (s / 6) * TAU;
@@ -346,16 +350,16 @@ function buildShip(gl) {
   }
 
   // Fore yard
-  const yardForeY = fore.base[1] + 3.9;
+  const yardForeY = fore.base[1] + 3.45;
   addCylinder(mb, [-2.5, yardForeY, -6.36], [2.7, yardForeY + 0.32, -6.42], 0.12, 0.09, 7, WOOD_MID, P(0, 0.6, 0.07));
   // Mizzen yard
-  const yardMizY = mizzen.base[1] + 4.6;
+  const yardMizY = mizzen.base[1] + 4.7;
   addCylinder(mb, [-2.1, yardMizY, 6.52], [2.2, yardMizY + 0.35, 6.46], 0.11, 0.08, 7, WOOD_MID, P(0, 0.6, 0.07));
 
   // Sails (jagged, torn, gently moving)
-  addSail(mb, 0, yardMainY - 0.05, -0.22, 6.8, [4.4, 4.2, 5.7, 5.0, 4.0, 5.6, 4.7, 3.4, 2.2], 101, 0.42, 0.55);
-  addSail(mb, 0.1, yardForeY - 0.03, -6.62, 5.0, [2.1, 2.3, 1.3, 2.2, 1.7, 1.1, 2.0, 1.4], 202, 0.3, 0.36);
-  addSail(mb, 0.05, yardMizY - 0.03, 6.28, 4.0, [3.0, 2.6, 3.3, 2.9, 2.2, 2.8, 1.8], 303, 0.3, 0.3);
+  addSail(mb, 0, yardMainY - 0.05, -0.22, 6.9, [4.8, 4.1, 5.7, 5.0, 3.2, 5.5, 4.4, 2.9, 3.9, 1.8], 101, 0.46, 0.72, [[2, 3], [5, 4], [7, 1]], 0.95);
+  addSail(mb, 0.1, yardForeY - 0.03, -6.62, 5.0, [2.2, 2.5, 1.2, 2.3, 1.5, 0.9, 2.0, 1.3, 2.2, 0.85], 202, 0.32, 0.44, [[1, 2], [4, 3], [7, 2]], 0.85);
+  addSail(mb, 0.05, yardMizY - 0.03, 6.28, 4.0, [3.1, 2.7, 3.4, 2.8, 1.9, 2.8, 1.5, 2.2, 1.1], 303, 0.32, 0.36, [[2, 2], [5, 3]], 0.72);
 
   // Faded pennant on the mizzen
   {
@@ -374,14 +378,14 @@ function buildShip(gl) {
   }
 
   // ---- Bowsprit -------------------------------------------------------------
-  const bowspritBase = [0, 2.75, -10.0], bowspritTip = [0, 4.75, -16.6];
-  addCylinder(mb, bowspritBase, bowspritTip, 0.24, 0.06, 8, WOOD_MID, P(0, 0.6, 0.07));
-  addCylinder(mb, [0, 3.9, -13.6], [0, 5.2, -19.2], 0.11, 0.03, 6, WOOD_MID, P(0, 0.6, 0.07));
+  const bowspritBase = [0, 2.75, -10.0], bowspritTip = [0, 4.85, -17.4];
+  addCylinder(mb, bowspritBase, bowspritTip, 0.25, 0.06, 8, WOOD_MID, P(0, 0.6, 0.07));
+  addSphere(mb, bowspritTip, 0.12, WOOD_LIGHT, P(0, 0.6, 0.08), { segsU: 7, segsV: 5 });
 
   // ---- Rigging --------------------------------------------------------------
   const foreTop = fore.top, mainTop = main.top, mizTop = mizzen.top;
-  addRope(mb, [mainTop[0], mainTop[1] - 0.7, mainTop[2]], [bowspritTip[0], bowspritTip[1] + 0.3, bowspritTip[2] + 1.2], 1.0, 0.04);
-  addRope(mb, [foreTop[0], foreTop[1], foreTop[2]], [0, 5.1, -19.0], 0.45, 0.035);
+  addRope(mb, [mainTop[0], mainTop[1] - 0.7, mainTop[2]], [bowspritTip[0], bowspritTip[1] + 0.1, bowspritTip[2] + 0.8], 1.0, 0.04);
+  addRope(mb, [foreTop[0], foreTop[1], foreTop[2]], [bowspritTip[0], bowspritTip[1] + 0.1, bowspritTip[2] + 0.5], 0.4, 0.035);
   addRope(mb, [mainTop[0], mainTop[1] - 0.5, mainTop[2]], [mizTop[0] + 0.2, mizTop[1] + 0.4, mizTop[2] + 0.5], 0.7, 0.04);
   addRope(mb, [mizTop[0], mizTop[1] - 0.3, mizTop[2]], [0, 4.55, 10.4], 0.4, 0.035);
   addRope(mb, [mainTop[0], mainTop[1] - 1.0, mainTop[2]], [0, 4.3, -10.6], 0.8, 0.035);
@@ -412,22 +416,22 @@ function buildShip(gl) {
   for (let z = -9.6; z <= 9.8; z += 1.4) {
     const hb = shipHalfBeam(z);
     const cy = lerp(shipKeel(z), shipGun(z), 0.72);
-    SHIP.colliders.push({ c: m4transformPoint(M, [0, cy - 0.5, z]), r: Math.max(1.0, hb * 0.86 + 0.2) });
+    SHIP.colliders.push({ c: m4transformPoint(M, [0, cy - 0.5, z]), r: Math.max(1.0, hb * 0.86 + 0.2) * SHIP_SCALE });
   }
-  for (const z of [6.8, 8.2, 9.6]) SHIP.colliders.push({ c: m4transformPoint(M, [0, 3.3, z]), r: 2.3 });
-  for (let k = 0; k < 5; k++) {
-    const y = 2 + k * 2.4;
-    SHIP.colliders.push({ c: m4transformPoint(M, [mainBase[0] + 0.025 * (y - 1.3), y, 0]), r: 0.65 });
+  for (const z of [6.8, 8.2, 9.6]) SHIP.colliders.push({ c: m4transformPoint(M, [0, 3.3, z]), r: 2.3 * SHIP_SCALE });
+  for (let k = 0; k < 4; k++) {
+    const y = 2 + k * 2.2;
+    SHIP.colliders.push({ c: m4transformPoint(M, [mainBase[0] + 0.038 * (y - 1.3), y, 0]), r: 0.62 * SHIP_SCALE });
   }
-  SHIP.colliders.push({ c: m4transformPoint(M, [foreTop[0], foreTop[1] - 1.5, foreTop[2]]), r: 0.75 });
+  SHIP.colliders.push({ c: m4transformPoint(M, [foreTop[0], foreTop[1] - 1.2, foreTop[2]]), r: 0.7 * SHIP_SCALE });
 
   // ---- Debris field (world space) -------------------------------------------
   mb.setTransform(null);
   const plankSpots = [
     [7.6, -4.6, 0.7, 2.2, 0.65, [0.7, 0.12, 0.2]],
     [9.4, -6.2, -0.9, 1.7, 0.8, [-0.1, 0.35, 0.12]],
-    [-8.2, -14.2, -0.3, 2.5, 0.75, [0.18, 0.55, -0.25]],
-    [5.2, -18.6, 0.3, 1.9, 0.6, [-0.15, 0.9, 0.2]],
+    [-16.2, -13.0, -0.3, 2.5, 0.75, [0.18, 0.55, -0.25]],
+    [11.8, -14.8, 0.3, 1.9, 0.6, [-0.15, 0.9, 0.2]],
     [-11.6, -6.8, 1.0, 1.5, 0.9, [0.35, 0.15, -0.1]],
   ];
   for (const [x, z, yaw, len, pitch, rot] of plankSpots) {

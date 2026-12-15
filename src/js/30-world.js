@@ -3,12 +3,12 @@
 // ---------------------------------------------------------------------------
 const SURFACE_Y = 22.0;
 const WORLD_RADIUS = 70;
-const SPAWN = { pos: [0.0, 8.6, 18.5], yaw: 0.04, pitch: -0.2 };
+const SPAWN = { pos: [1.0, 10.2, 24.0], yaw: 0.05, pitch: -0.155 };
 
 const POIS = [
-  { id: 'wreck', num: '01', name: 'The Meridian', sub: 'Wreck of a lost galleon', center: [0.0, 4.5, -10.0], radius: 16, markerY: 6.0 },
+  { id: 'wreck', num: '01', name: 'The Meridian', sub: 'Wreck of a lost galleon', center: [-3.5, 6.4, -10.0], radius: 21, markerY: 9.0 },
   { id: 'kelp', num: '02', name: 'Kelp Cathedral', sub: 'A forest in the tide', center: [-38.0, 6.0, 8.0], radius: 18, markerY: 7.5 },
-  { id: 'cave', num: '03', name: 'Luminous Grotto', sub: 'A cave that makes its own light', center: [35.5, 5.4, -35.5], radius: 12, markerY: 5.8 },
+  { id: 'cave', num: '03', name: 'Luminous Grotto', sub: 'A cave lit from within', center: [35.5, 5.4, -35.5], radius: 12, markerY: 5.8 },
 ];
 
 // 2D footprint of the cave passage, used by terrain decor to keep the approach clear.
@@ -27,8 +27,8 @@ function heightAt(x, z) {
   let h = 0.25 + 1.05 * Math.sin(x * 0.065 + 0.4) * Math.cos(z * 0.058 - 0.3)
     + 0.45 * Math.sin(x * 0.14 + z * 0.11 + 1.7) + 0.22 * Math.cos(x * 0.26 - z * 0.19);
   h += 1.7 * Math.exp(-(((x + 38) ** 2 + (z - 8) ** 2) / (2 * 18 * 18)));
-  const dw = Math.hypot(x, z + 10);
-  h = lerp(h, 0.28, Math.exp(-(dw * dw) / (2 * 12 * 12)) * 0.92);
+  const dw = Math.hypot(x + 3.5, z + 10);
+  h = lerp(h, 0.28, Math.exp(-(dw * dw) / (2 * 15 * 15)) * 0.92);
   // soft corridor between spawn and wreck, and between wreck and cave mouth
   const ds = Math.hypot(x, z - 14);
   h = lerp(h, 0.3, Math.exp(-(ds * ds) / (2 * 9 * 9)) * 0.6);
@@ -49,7 +49,7 @@ function terrainColor(x, z, y, slope, rng) {
   c = cscale(c, 0.96 + ripple * 0.07);
   // darker, cooler sand near the cave approach and below the kelp canopy
   const dc = cavePathDist2D(x, z);
-  c = cmix(c, [0.44, 0.45, 0.44], (1 - smoothstep(5, 15, dc)) * 0.45);
+  c = cmix(c, [0.12, 0.13, 0.15], (1 - smoothstep(2.5, 9.0, dc)) * 0.9);
   const dk = Math.hypot(x + 38, z - 8);
   c = cmix(c, [0.56, 0.58, 0.45], (1 - smoothstep(4, 22, dk)) * 0.45);
   const rockMix = clamp(smoothstep(0.22, 0.55, slope) + smoothstep(2.6, 5.0, y) * 0.7, 0, 1);
@@ -97,7 +97,7 @@ function rockColorFn(seed) {
 
 function isClearOfPOIs(x, z, pad) {
   if (Math.hypot(x - SPAWN.pos[0], z - SPAWN.pos[2]) < pad + 2) return false;
-  if (Math.hypot(x - 0, z + 10) < 12 + pad) return false;
+  if (Math.hypot(x + 3.5, z + 10) < 15 + pad) return false;
   if (cavePathDist2D(x, z) < 7.5 + pad) return false;
   return true;
 }
@@ -110,7 +110,7 @@ function addCoralCluster(mb, base, height, radius, color, seed, branches = 4) {
   });
   for (let b = 0; b < branches; b++) {
     const ang = (b / branches) * TAU + rng() * 0.9;
-    const lean = 0.25 + rng() * 0.55;
+    const lean = 0.45 + rng() * 0.7;
     const h = height * (0.55 + rng() * 0.55);
     const segs = 6;
     const pts = [], rad = [];
@@ -120,24 +120,27 @@ function addCoralCluster(mb, base, height, radius, color, seed, branches = 4) {
       pts.push([base[0] + Math.cos(ang) * curve + Math.sin(t * 5 + b) * 0.08,
                 y0 + t * h,
                 base[2] + Math.sin(ang) * curve + Math.cos(t * 4 + b) * 0.08]);
-      rad.push(lerp(0.17, 0.035, t) * (radius / 0.9) * (0.85 + rng() * 0.25));
+      rad.push(lerp(0.2, 0.05, t) * (radius / 0.9) * (0.85 + rng() * 0.25));
     }
     mb.setTransform(null);
     addTube(mb, pts, rad, 5, color, P(0, 0.7, 0.08), {
-      colorB: cmix(color, [0.95, 0.9, 0.82], 0.45), pB: P(0.1, 0.7, 0.1, 0),
+      colorB: cmix(color, [0.98, 0.92, 0.86], 0.5), pB: P(0.32, 0.7, 0.1, 0),
     });
+    const tipP = pts[segs];
+    addSphere(mb, tipP, 0.12 * (radius / 0.9) * (0.85 + rng() * 0.3), cmix(color, [1, 0.96, 0.9], 0.45), P(0.35, 0.6, 0.12, 0), { segsU: 7, segsV: 5 });
     // side twigs
     const twigs = 2 + ((rng() * 2) | 0);
     for (let w = 0; w < twigs; w++) {
       const at = 0.35 + rng() * 0.45;
       const ang2 = ang + (rng() - 0.5) * 2.4;
-      const len = h * (0.18 + rng() * 0.2);
+      const len = h * (0.2 + rng() * 0.22);
       const p0 = [base[0] + Math.cos(ang) * Math.sin(at * PI * 0.75) * lean * h, y0 + at * h, base[2] + Math.sin(ang) * Math.sin(at * PI * 0.75) * lean * h];
       const p1 = [p0[0] + Math.cos(ang2) * len * 0.55, p0[1] + len * 0.65, p0[2] + Math.sin(ang2) * len * 0.55];
       const p2 = [p0[0] + Math.cos(ang2) * len, p0[1] + len, p0[2] + Math.sin(ang2) * len];
-      addTube(mb, [p0, p1, p2], [0.075 * radius / 0.9, 0.055 * radius / 0.9, 0.022], 4, color, P(0, 0.6, 0.08), {
-        colorB: cmix(color, [0.95, 0.88, 0.8], 0.55), pB: P(0.15, 0.6, 0.1, 0),
+      addTube(mb, [p0, p1, p2], [0.085 * radius / 0.9, 0.065 * radius / 0.9, 0.03], 4, color, P(0, 0.6, 0.08), {
+        colorB: cmix(color, [0.98, 0.9, 0.84], 0.6), pB: P(0.35, 0.6, 0.1, 0),
       });
+      addSphere(mb, p2, 0.085 * (radius / 0.9), cmix(color, [1, 0.95, 0.88], 0.5), P(0.3, 0.55, 0.12, 0), { segsU: 6, segsV: 4 });
     }
   }
 }
@@ -165,15 +168,22 @@ function buildDecor(gl) {
   }
 
   // Coral gardens: mostly a ring around the wreck and the mouth of the cave
-  const coralCols = [[0.88, 0.36, 0.48], [0.95, 0.55, 0.26], [0.58, 0.38, 0.82], [0.22, 0.68, 0.64], [0.9, 0.78, 0.32], [0.8, 0.3, 0.36]];
+  const coralCols = [[0.88, 0.36, 0.48], [0.92, 0.45, 0.28], [0.58, 0.38, 0.82], [0.22, 0.68, 0.64], [0.82, 0.3, 0.52], [0.86, 0.5, 0.34]];
   const coralSpots = [
     [10.5, -3.5], [-9.5, -15], [8.5, -18.5], [-12.5, -5.5], [3.5, -21.5], [12, 2.5], [-6.5, 1.5],
     [17.5, -9.5], [15.5, -16], [25.5, -8.5], [20.5, -5.5],
     [-24, 14], [-28, 2], [-45, 22], [-52, 6], [-34, -4.5], [-48, -4],
     [-18, 22], [14, 18], [26, 6], [-21, -12], [32, 3],
   ];
+  const inShipFootprint = (x, z, margin) => {
+    const dx = x - SHIP.pos[0], dz = z - SHIP.pos[2];
+    const c = Math.cos(SHIP.yaw), sn = Math.sin(SHIP.yaw);
+    const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+    return Math.abs(lx) < 4.8 + margin && lz > -15.8 - margin && lz < 15.5 + margin;
+  };
   for (let i = 0; i < coralSpots.length; i++) {
     const [x, z] = coralSpots[i];
+    if (inShipFootprint(x, z, 0.8)) continue;
     const col = coralCols[i % coralCols.length];
     addCoralCluster(mb, [x, 0, z], 1.3 + rng() * 1.5, 0.75 + rng() * 0.45, col, 500 + i * 17, 3 + ((rng() * 3) | 0));
   }
@@ -183,6 +193,7 @@ function buildDecor(gl) {
     const [cx, cz] = coralSpots[i % coralSpots.length];
     const ang = rng() * TAU, rr = 1.6 + rng() * 2.6;
     const x = cx + Math.cos(ang) * rr, z = cz + Math.sin(ang) * rr;
+    if (inShipFootprint(x, z, 0.2)) continue;
     const y = heightAt(x, z);
     const col = cmix(coralCols[(i * 3) % coralCols.length], [1, 1, 0.9], 0.25);
     const n = 3 + ((rng() * 4) | 0);

@@ -59,6 +59,16 @@ html, body {
   opacity: 1;
   transition: opacity 0.6s ease;
 }
+.hud::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 160px;
+  background: linear-gradient(to bottom, rgba(2, 13, 18, 0.62) 0%, rgba(2, 13, 18, 0.42) 42%, rgba(2, 13, 18, 0) 100%);
+  pointer-events: none;
+}
 .hud.is-hidden { display: block !important; opacity: 0; visibility: hidden; }
 .hud.is-dimmed { opacity: 0.25; }
 
@@ -72,7 +82,7 @@ html, body {
   justify-content: space-between;
   gap: 20px;
   padding: 22px 30px;
-  background: linear-gradient(to bottom, rgba(2, 18, 23, 0.62), rgba(2, 18, 23, 0));
+  background: linear-gradient(to bottom, rgba(2, 18, 23, 0.72), rgba(2, 18, 23, 0));
 }
 
 .brand {
@@ -87,6 +97,7 @@ html, body {
   font-size: 17px;
   letter-spacing: 0.06em;
   color: var(--ink);
+  text-shadow: 0 1px 6px rgba(0, 10, 14, 0.85);
 }
 
 .readouts { display: flex; gap: 26px; align-items: baseline; }
@@ -95,13 +106,15 @@ html, body {
   font-size: 9.5px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--faint);
+  color: rgba(218, 242, 238, 0.74);
+  text-shadow: 0 1px 4px rgba(0, 10, 14, 0.85);
 }
 .readout-value {
   font-size: 12.5px;
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
+  text-shadow: 0 1px 4px rgba(0, 10, 14, 0.72);
 }
 .actions { display: flex; gap: 8px; pointer-events: auto; }
 .icon-btn {
@@ -125,49 +138,58 @@ html, body {
 
 .compass {
   position: absolute;
-  top: 82px;
+  top: 76px;
   left: 50%;
   width: min(440px, 46vw);
-  height: 34px;
+  height: 48px;
   transform: translateX(-50%);
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
 }
+.compass::before {
+  content: "";
+  position: absolute;
+  inset: -8px -26px;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(2, 11, 16, 0.66) 0%, rgba(2, 11, 16, 0.38) 55%, rgba(2, 11, 16, 0) 80%);
+}
 .compass-window { position: absolute; inset: 0; }
 .compass-strip { position: absolute; inset: 0; }
 .compass-tick {
   position: absolute;
-  top: 13px;
+  top: 21px;
   width: 1px;
-  height: 6px;
-  background: rgba(208, 240, 236, 0.38);
+  height: 5px;
+  background: rgba(236, 250, 248, 0.86);
   transform: translateX(-50%);
   transition: opacity 0.15s linear;
 }
-.compass-tick.major { height: 9px; top: 11px; background: rgba(224, 248, 244, 0.65); }
+.compass-tick.major { height: 8px; top: 19px; background: rgba(240, 252, 250, 0.95); }
 .compass-card {
   position: absolute;
-  top: 22px;
-  transform: translateX(-50%);
-  font-size: 8.5px;
-  letter-spacing: 0.18em;
-  color: var(--faint);
-  white-space: nowrap;
-}
-.compass-card.major { color: var(--muted); font-size: 9px; }
-.compass-poi {
-  position: absolute;
-  top: 2px;
+  top: 31px;
   transform: translateX(-50%);
   font-size: 9px;
-  letter-spacing: 0.12em;
-  color: var(--gold);
+  letter-spacing: 0.18em;
+  color: rgba(240, 251, 248, 0.95);
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 12, 16, 0.95), 0 0 8px rgba(0, 12, 16, 0.85);
+}
+.compass-card.major { color: rgba(246, 253, 251, 1); font-size: 9.5px; }
+.compass-poi {
+  position: absolute;
+  top: 0px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  color: #fff1d6;
   white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 4px;
-  text-shadow: 0 0 10px rgba(255, 200, 130, 0.55);
+  text-shadow: 0 0 10px rgba(255, 200, 130, 0.5), 0 1px 5px rgba(0, 10, 14, 0.95), 0 0 12px rgba(0, 10, 14, 0.8);
 }
 .compass-poi::before {
   content: "";
@@ -182,7 +204,7 @@ html, body {
 .compass-needle {
   position: absolute;
   left: 50%;
-  top: 0;
+  top: 18px;
   width: 1px;
   height: 10px;
   background: var(--accent);
@@ -191,29 +213,36 @@ html, body {
 
 .poi-list {
   position: absolute;
-  left: 30px;
+  left: 28px;
   top: 50%;
   transform: translateY(-46%);
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  width: 220px;
+  gap: 15px;
+  width: 258px;
+  padding: 17px 18px 17px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(3, 19, 25, 0.84);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  box-shadow: 0 10px 34px rgba(0, 12, 16, 0.34);
 }
 .poi-chip {
   display: grid;
-  grid-template-columns: 24px 1fr auto;
-  column-gap: 8px;
+  grid-template-columns: 22px 1fr auto;
+  column-gap: 7px;
   row-gap: 2px;
   align-items: baseline;
-  padding-left: 12px;
-  border-left: 1px solid rgba(164, 232, 226, 0.2);
-  color: var(--muted);
+  padding-left: 11px;
+  border-left: 1px solid rgba(164, 232, 226, 0.28);
+  color: rgba(230, 248, 244, 0.86);
   transition: color 0.4s, border-color 0.4s;
 }
 .poi-chip .num {
   font-size: 9px;
   letter-spacing: 0.12em;
-  color: var(--faint);
+  color: rgba(214, 242, 238, 0.58);
   font-variant-numeric: tabular-nums;
 }
 .poi-chip .name {
@@ -225,16 +254,17 @@ html, body {
 .poi-chip .dist {
   font-size: 9.5px;
   letter-spacing: 0.1em;
-  color: var(--faint);
+  color: rgba(220, 244, 240, 0.62);
   font-variant-numeric: tabular-nums;
 }
 .poi-chip .sub {
   grid-column: 2 / 4;
-  font-size: 9px;
-  letter-spacing: 0.2em;
+  font-size: 8.5px;
+  letter-spacing: 0.17em;
+  line-height: 1.45;
   text-transform: uppercase;
-  color: var(--faint);
-  opacity: 0.8;
+  color: rgba(216, 242, 238, 0.62);
+  text-wrap: balance;
 }
 .poi-chip.is-found { color: var(--ink); border-left-color: var(--accent); }
 .poi-chip.is-found .num { color: var(--accent); }
@@ -268,23 +298,52 @@ html, body {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   white-space: nowrap;
-  opacity: 0.82;
+  opacity: 0.88;
+}
+.marker-arrow {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin: 0 5px 2px 8px;
+  opacity: 0.75;
 }
 .marker.is-offscreen .marker-diamond { background: rgba(255, 220, 170, 0.55); }
 .marker.is-near { opacity: 0; }
 .marker.is-found { opacity: 0; }
 .marker.is-tight .marker-label { opacity: 0; }
+.marker.is-offscreen .marker-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(164, 232, 226, 0.22);
+  background: rgba(2, 19, 24, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 1;
+  font-size: 8px;
+}
 
 .banner {
   position: absolute;
   left: 50%;
-  bottom: 16%;
+  top: 15.8%;
   transform: translate(-50%, 14px);
   text-align: center;
   opacity: 0;
   transition: opacity 0.9s ease, transform 0.9s ease;
   pointer-events: none;
-  width: min(640px, 86vw);
+  width: min(700px, 86vw);
+  z-index: 2;
+}
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: -46px -110px -40px -110px;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(2, 13, 18, 0.72) 0%, rgba(2, 13, 18, 0.42) 44%, rgba(2, 13, 18, 0) 72%);
+  filter: blur(4px);
 }
 .banner.show { opacity: 1; transform: translate(-50%, 0); }
 .banner-kicker {
@@ -304,10 +363,10 @@ html, body {
 }
 .banner-sub {
   margin-top: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.14em;
-  color: var(--muted);
-  text-shadow: 0 1px 10px rgba(0, 10, 14, 0.9);
+  color: rgba(232, 248, 244, 0.92);
+  text-shadow: 0 1px 12px rgba(0, 10, 14, 0.95), 0 0 22px rgba(0, 10, 14, 0.8);
 }
 
 .hint {
@@ -373,8 +432,8 @@ html, body {
   justify-content: center;
   padding: clamp(28px, 7vw, 110px);
   background:
-    radial-gradient(ellipse at 68% 46%, rgba(3, 22, 28, 0) 0%, rgba(3, 22, 28, 0.22) 42%, rgba(2, 15, 20, 0.82) 100%),
-    linear-gradient(100deg, rgba(2, 17, 22, 0.84) 0%, rgba(2, 17, 22, 0.48) 40%, rgba(2, 17, 22, 0.04) 72%);
+    radial-gradient(ellipse 66% 130% at 20% 50%, rgba(2, 15, 20, 0.95) 0%, rgba(2, 17, 22, 0.82) 30%, rgba(2, 17, 22, 0.48) 52%, rgba(2, 17, 22, 0.12) 72%, rgba(2, 17, 22, 0) 88%),
+    radial-gradient(ellipse at 72% 46%, rgba(3, 22, 28, 0) 0%, rgba(3, 22, 28, 0.18) 48%, rgba(2, 15, 20, 0.72) 100%);
   transition: opacity 1.4s ease, visibility 1.4s;
 }
 .title-screen.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -436,10 +495,11 @@ html, body {
   outline: none;
 }
 .title-meta {
-  margin-top: 22px;
-  font-size: 9.5px;
-  letter-spacing: 0.15em;
-  color: var(--faint);
+  margin-top: 24px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: rgba(228, 246, 242, 0.72);
+  text-shadow: 0 1px 6px rgba(0, 10, 14, 0.8);
 }
 .title-poems {
   position: absolute;
@@ -449,11 +509,17 @@ html, body {
   flex-direction: column;
   gap: 10px;
   align-items: flex-end;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(164, 232, 226, 0.18);
+  background: rgba(2, 20, 25, 0.46);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   font-family: var(--display);
-  font-size: 14px;
+  font-size: 14.5px;
   letter-spacing: 0.04em;
-  color: rgba(234, 249, 245, 0.7);
-  text-shadow: 0 1px 12px rgba(0, 12, 16, 0.9);
+  color: #f4fcf9;
+  text-shadow: 0 1px 3px rgba(0, 10, 14, 0.95);
 }
 .title-poems span { display: flex; gap: 12px; align-items: baseline; }
 .title-poems i {
@@ -472,49 +538,103 @@ body.is-touch .touch-ui { display: block; }
 body.is-touch .hint, body.is-touch .lock-hint, body.is-touch .reticle, body.is-touch .readout-zone { display: none; }
 .joy {
   position: absolute;
-  left: 28px;
-  bottom: 30px;
-  width: 118px;
-  height: 118px;
+  left: 26px;
+  bottom: 38px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
-  border: 1px solid rgba(164, 232, 226, 0.3);
-  background: rgba(3, 26, 32, 0.34);
+  border: 1px solid rgba(172, 238, 231, 0.52);
+  background: radial-gradient(circle at 50% 42%, rgba(10, 48, 57, 0.68), rgba(3, 22, 28, 0.58));
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  box-shadow: 0 8px 28px rgba(0, 10, 14, 0.4), inset 0 0 0 11px rgba(143, 245, 230, 0.05);
   pointer-events: auto;
   touch-action: none;
+}
+.joy::before {
+  content: "";
+  position: absolute;
+  inset: 24px;
+  border-radius: 50%;
+  border: 1px dashed rgba(172, 238, 231, 0.26);
+}
+.joy::after {
+  content: "MOVE";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -21px;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: rgba(230, 248, 244, 0.72);
+  text-shadow: 0 1px 5px rgba(0, 10, 14, 0.85);
 }
 .joy-knob {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   border-radius: 50%;
-  background: rgba(143, 245, 230, 0.28);
-  border: 1px solid rgba(143, 245, 230, 0.65);
+  background: radial-gradient(circle at 40% 34%, rgba(205, 255, 248, 0.82), rgba(95, 200, 190, 0.5));
+  border: 1px solid rgba(205, 255, 248, 0.9);
+  box-shadow: 0 2px 12px rgba(0, 12, 16, 0.45), 0 0 18px rgba(143, 245, 230, 0.28);
   will-change: transform;
 }
 .touch-buttons {
   position: absolute;
-  right: 26px;
-  bottom: 34px;
+  right: 24px;
+  bottom: 42px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
   pointer-events: auto;
 }
 .touch-btn {
   appearance: none;
-  width: 58px;
-  height: 58px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
-  border: 1px solid rgba(164, 232, 226, 0.34);
-  background: rgba(3, 26, 32, 0.4);
+  border: 1px solid rgba(172, 238, 231, 0.52);
+  background: rgba(5, 32, 39, 0.62);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  box-shadow: 0 6px 20px rgba(0, 10, 14, 0.38);
   color: var(--ink);
-  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   touch-action: none;
 }
-.touch-btn:active { background: rgba(143, 245, 230, 0.22); }
+.touch-btn .tb-icon { font-size: 12px; line-height: 1; color: var(--accent); text-shadow: 0 0 10px rgba(143, 245, 230, 0.6); }
+.touch-btn .tb-label { font-size: 7.5px; letter-spacing: 0.2em; text-indent: 0.2em; text-transform: uppercase; color: rgba(232, 248, 244, 0.8); }
+.touch-btn:active { background: rgba(143, 245, 230, 0.28); }
+.touch-hint { display: none; }
+body.is-touch .touch-hint {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  bottom: 200px;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(3, 24, 30, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(230, 248, 244, 0.86);
+  white-space: nowrap;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+body.is-touch .touch-hint.is-faded { opacity: 0; }
 
 .error-panel {
   position: fixed;
@@ -535,24 +655,39 @@ body.is-touch .hint, body.is-touch .lock-hint, body.is-touch .reticle, body.is-t
 /* ───────────────────────────── Responsive ───────────────────────────── */
 
 @media (max-width: 900px) {
+  .title-screen {
+    background:
+      radial-gradient(ellipse at 55% 26%, rgba(3, 22, 28, 0) 0%, rgba(3, 22, 28, 0.16) 52%, rgba(2, 15, 20, 0.7) 100%),
+      linear-gradient(to top, rgba(2, 15, 20, 0.96) 0%, rgba(2, 15, 20, 0.86) 24%, rgba(2, 15, 20, 0.42) 46%, rgba(2, 17, 22, 0.04) 64%, rgba(2, 17, 22, 0) 78%);
+  }
   .poi-list { display: none; }
-  .brand-name { display: none; }
   .brand { min-width: 0; }
+  .brand-mark { display: none; }
+  .brand-name { display: block; font-size: 13px; letter-spacing: 0.05em; }
   .hud-top { padding: 16px 18px; gap: 10px; flex-wrap: wrap; }
   .readouts { gap: 16px; }
-  .compass { top: 66px; width: 82vw; }
+  .compass { top: 66px; width: 84vw; }
   .hint { display: none; }
   .title-poems { display: none; }
   .title-copy { font-size: 13px; }
-  .title-screen { justify-content: flex-end; padding-bottom: 14vh; }
+  .title-screen { justify-content: flex-end; padding-bottom: 8vh; }
   .title-meta { display: none; }
 }
 
+@media (max-width: 700px) {
+  .marker-label { display: none; }
+}
+
 @media (max-width: 520px) {
+  .brand { display: none; }
   .readout-zone { display: none; }
-  .icon-btn { padding: 7px 10px; font-size: 8.5px; letter-spacing: 0.14em; }
-  .compass { top: 60px; }
-  .banner { bottom: 26%; }
+  .hud-top { padding: 15px 18px 15px 18px; justify-content: space-between; }
+  .icon-btn { padding: 0 14px; min-height: 42px; display: inline-flex; align-items: center; font-size: 8.5px; letter-spacing: 0.14em; }
+  .actions { gap: 10px; }
+  .compass { top: 58px; }
+  .banner { top: 13%; }
+  .banner::before { inset: -30px -30px -24px -30px; }
+  .touch-hint { bottom: 200px; font-size: 9.5px; }
 }</style>
 </head>
 <body>
@@ -587,14 +722,15 @@ body.is-touch .hint, body.is-touch .lock-hint, body.is-touch .reticle, body.is-t
   </div>
 
   <div id="hint" class="hint"><span><b>WASD</b> swim</span><span><b>Mouse</b> look</span><span><b>Space</b> rise</span><span><b>C</b> sink</span><span><b>Shift</b> surge</span></div>
+  <div id="touch-hint" class="touch-hint">Drag to look &middot; joystick to swim</div>
   <div class="reticle" aria-hidden="true"></div>
   <div id="lock-hint" class="lock-hint">Click the water to capture the mouse — or drag to look around</div>
 
   <div id="touch-ui" class="touch-ui" aria-hidden="true">
     <div id="joy" class="joy"><div id="joy-knob" class="joy-knob"></div></div>
     <div class="touch-buttons">
-      <button id="btn-up" class="touch-btn" type="button" aria-label="Ascend">▲</button>
-      <button id="btn-down" class="touch-btn" type="button" aria-label="Descend">▼</button>
+      <button id="btn-up" class="touch-btn" type="button" aria-label="Ascend"><span class="tb-icon">▲</span><span class="tb-label">Rise</span></button>
+      <button id="btn-down" class="touch-btn" type="button" aria-label="Descend"><span class="tb-icon">▼</span><span class="tb-label">Sink</span></button>
     </div>
   </div>
 </div>
@@ -1085,6 +1221,7 @@ function addBlob(mb, c, r, color, prm, seed, opts = {}) {
   const rough = opts.rough === undefined ? 0.34 : opts.rough;
   const freq = opts.freq || 1.5;
   const colorFn = opts.colorFn || null;
+  const nj = opts.normalJitter === undefined ? 0.32 : opts.normalJitter;
   const sd = seed || 1;
   const grid = [];
   for (let iv = 0; iv <= segsV; iv++) {
@@ -1099,7 +1236,7 @@ function addBlob(mb, c, r, color, prm, seed, opts = {}) {
       const rr = r * (1 + (n1 - 0.5) * 2 * rough + (ridge - 0.5) * rough * 0.7);
       const pos = [c[0] + dir[0] * rr * sc[0], c[1] + dir[1] * rr * sc[1], c[2] + dir[2] * rr * sc[2]];
       const jitter = vhash(dir, sd);
-      const n = vnorm([dir[0] + jitter[0] * 0.32, dir[1] + jitter[1] * 0.32, dir[2] + jitter[2] * 0.32]);
+      const n = vnorm([dir[0] + jitter[0] * nj, dir[1] + jitter[1] * nj, dir[2] + jitter[2] * nj]);
       const col = colorFn ? colorFn(dir, n1, rr / r, iv / segsV) : color;
       row.push(mb.addRaw(pos, n, col, prm));
     }
@@ -1224,6 +1361,7 @@ uniform vec3 uAmbTop;
 uniform vec3 uAmbBot;
 uniform vec3 uFogColor;
 uniform vec3 uLampColor;
+uniform float uCaveZone;
 uniform float uTime;
 uniform float uFogDensity;
 uniform float uSunFade;
@@ -1240,10 +1378,17 @@ void main() {
   vec3 N = normalize(vN);
   vec3 V = normalize(uCamPos - vPos);
   vec3 base = vColor;
-  vec3 lit = base * mix(uAmbBot, uAmbTop, clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
+  // World-space cave mask: the grotto stays dark and un-sunlit even when viewed from outside.
+  // Only front-facing interior surfaces (and only when seen from inside/at the mouth) use the dark cave grade.
+  // Back faces glimpsed through gaps in the exterior boulders shade as ordinary sunlit slate rock.
+  float caveFacing = smoothstep(-0.2, 0.15, dot(normalize(vN), V));
+  float caveMask = uCaveZone * smoothstep(21.5, 26.0, vPos.x) * smoothstep(8.5, 13.0, -vPos.z) * caveFacing;
+  vec3 ambTop = mix(uAmbTop, vec3(0.03, 0.048, 0.075), caveMask);
+  vec3 ambBot = mix(uAmbBot, vec3(0.011, 0.017, 0.026), caveMask);
+  vec3 lit = base * mix(ambBot, ambTop, clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
 
   float ndl = max(dot(N, uSunDir), 0.0);
-  vec3 sun = uSunColor * uSunFade;
+  vec3 sun = uSunColor * (uSunFade * (1.0 - 0.95 * caveMask));
   lit += base * sun * ndl * 0.7;
 
   float cw = vParams.y * smoothstep(0.05, 0.7, N.y) * exp(-max(vPos.y, 0.0) * 0.055);
@@ -1259,7 +1404,7 @@ void main() {
     vec3 L = uLightPos[i].xyz - vPos;
     float d = length(L);
     float att = clamp(1.0 - d / radius, 0.0, 1.0);
-    att *= att;
+    att = pow(att, 2.3);
     float wrap = max(dot(N, L / max(d, 0.001)), 0.0) * 0.78 + 0.22;
     lit += base * uLightCol[i].rgb * uLightCol[i].a * att * wrap;
   }
@@ -1286,9 +1431,11 @@ void main() {
   lit += base * vParams.x * pulse;
 
   float d = length(vPos - uCamPos);
-  float f = d * uFogDensity;
+  float fd = mix(uFogDensity, 0.06, caveMask);
+  float f = d * fd;
   float fog = 1.0 - exp(-f * f);
-  lit = mix(lit, uFogColor, clamp(fog, 0.0, 1.0));
+  vec3 fogCol = mix(uFogColor, vec3(0.005, 0.011, 0.02), caveMask);
+  lit = mix(lit, fogCol, clamp(fog, 0.0, 1.0));
 
   outColor = vec4(clamp(lit, 0.0, 1.0), 1.0);
 }
@@ -1372,8 +1519,7 @@ void main() {
 // --- Kelp (instanced ribbons, vertex-animated) ------------------------------
 const KELP_VS = `#version 300 es
 precision highp float;
-layout(location=0) in vec3 aPos;
-layout(location=1) in vec3 aNormal;
+layout(location=0) in vec3 aPos; // side (-1..1), raw v, frond id (0 main, -1/+1 side fronds, 2 stipe)
 layout(location=4) in vec3 iBase;
 layout(location=5) in vec4 iShape; // height, width, phase, yaw
 layout(location=6) in vec3 iTint;
@@ -1389,36 +1535,59 @@ out vec3 vColor;
 out vec4 vParams;
 
 void main() {
-  float v = aPos.y;
   float side = aPos.x;
+  float rawV = aPos.y;
+  float frond = aPos.z;
   float height = iShape.x;
   float width = iShape.y;
   float phase = iShape.z;
   float yaw = iShape.w;
   vec2 wd = vec2(cos(yaw), sin(yaw));
 
-  float blade = 0.22 + 0.78 * pow(max(sin(v * 3.14159), 0.0), 0.55);
-  blade *= 0.86 + 0.14 * sin(v * 43.0 + phase * 2.0);
+  float v = rawV;
+  float wf = 1.0;
+  float lateral = 0.0;
+  float ph = phase;
+  if (frond > 0.5 && frond < 1.5) {
+    wf = 0.58; ph = phase + 1.9; lateral = 0.03 + 0.34 * v;
+  } else if (frond < -0.5 && frond > -1.5) {
+    wf = 0.52; ph = phase + 3.4; lateral = -(0.03 + 0.3 * v);
+  } else if (frond > 1.5) {
+    wf = 0.115; ph = phase + 0.4; lateral = 0.0;
+  }
 
-  float swayX = iBend.x * v * v * 2.4
-    + sin(uTime * 0.72 + phase + v * 2.5) * (0.16 + 0.85 * v)
-    + sin(uTime * 1.55 + phase * 1.7 + v * 5.4) * 0.16 * v;
-  float swayZ = iBend.y * v * v * 2.4
-    + cos(uTime * 0.61 + phase * 1.3 + v * 2.1) * (0.14 + 0.72 * v)
-    + cos(uTime * 1.31 + phase * 0.6 + v * 4.3) * 0.13 * v * v;
+  // All ribbons share one root at the seabed; the base flares into a holdfast-like clump.
+  float baseBulb = (1.0 - smoothstep(0.0, 0.085, v)) * 0.85;
+  float blade = 0.16 + 0.84 * pow(max(sin(v * 3.14159), 0.0), 0.6);
+  blade *= 0.88 + 0.12 * sin(v * 49.0 + phase * 2.0);
+  float widthScale = (frond > 1.5) ? 1.0 : (blade + baseBulb);
+
+  float yawF = yaw + ((frond > 0.5 && frond < 1.5) ? 0.6 : ((frond < -0.5 && frond > -1.5) ? -0.6 : 0.0));
+  vec2 wd2 = vec2(cos(yawF), sin(yawF));
+
+  float swayX = iBend.x * v * v * 2.2
+    + sin(uTime * 0.72 + ph + v * 2.5) * (0.14 + 0.8 * v)
+    + sin(uTime * 1.55 + ph * 1.7 + v * 5.4) * 0.15 * v;
+  float swayZ = iBend.y * v * v * 2.2
+    + cos(uTime * 0.61 + ph * 1.3 + v * 2.1) * (0.12 + 0.68 * v)
+    + cos(uTime * 1.31 + ph * 0.6 + v * 4.3) * 0.12 * v * v;
 
   vec3 p = iBase;
   p.y += v * height;
-  p.xz += wd * (side * width * blade);
+  p.xz += wd * (lateral * width) + wd2 * (side * width * wf * widthScale);
   p.x += swayX;
   p.z += swayZ;
+  p.y -= abs(lateral) * 0.35 * v;
 
-  vec3 n = normalize(vec3(wd.x * side * 0.62, 0.78, wd.y * side * 0.62));
-  float shade = mix(0.42, 1.0, smoothstep(0.0, 0.55, v));
+  vec3 n = normalize(vec3(wd2.x * side * 0.62, 0.78, wd2.y * side * 0.62));
+  float shade = mix(0.24, 1.04, smoothstep(0.0, 0.62, v));
+  if (frond > 1.5) shade *= 0.58;
+  else if (frond > 0.5 || frond < -0.5) shade *= 0.9 + 0.1 * sin(v * 31.0 + phase);
+
   vColor = iTint * shade;
   vPos = p;
   vN = n;
-  vParams = vec4(0.0, 0.35, 0.22, 0.0);
+  vParams = vec4(0.045, 0.32, 0.2, 0.0);
   gl_Position = uProj * uView * vec4(p, 1.0);
 }
 `;
@@ -1629,13 +1798,13 @@ uniform float uFogDensity;
 out vec4 outColor;
 void main() {
   float r = length(vUV);
-  float ring = (1.0 - smoothstep(0.84, 1.0, r)) * smoothstep(0.52, 0.9, r);
-  float fill = (1.0 - smoothstep(0.80, 1.0, r)) * 0.10;
-  float hi = exp(-pow((vUV.x + 0.32) * 5.5, 2.0) - pow((vUV.y - 0.34) * 5.5, 2.0));
-  vec3 col = vColor.rgb * (ring * 0.8 + fill) + vec3(0.78, 0.95, 1.0) * hi * 1.5;
+  float ring = (1.0 - smoothstep(0.82, 1.0, r)) * smoothstep(0.5, 0.88, r);
+  float fill = (1.0 - smoothstep(0.78, 1.0, r)) * 0.045;
+  float hi = exp(-pow((vUV.x + 0.32) * 6.0, 2.0) - pow((vUV.y - 0.34) * 6.0, 2.0));
+  vec3 col = vColor.rgb * (ring * 0.5 + fill) + vec3(0.72, 0.92, 1.0) * hi * 1.15;
   float f = vDist * uFogDensity * 0.85;
   float fog = exp(-f * f);
-  outColor = vec4(col * vColor.a * fog, 1.0);
+  outColor = vec4(col * vColor.a * 0.8 * fog, 1.0);
 }
 `;
 
@@ -1713,7 +1882,7 @@ out vec4 outColor;
 void main() {
   vec3 c = texture(uScene, vUV).rgb;
   float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  float k = smoothstep(0.70, 0.96, lum);
+  float k = smoothstep(0.72, 0.97, lum);
   outColor = vec4(c * k, 1.0);
 }
 `;
@@ -1760,7 +1929,7 @@ void main() {
   c = mix(c, c * vec3(0.95, 1.0, 1.035) + vec3(0.0, 0.008, 0.013), 0.85 * (1.0 - uCave));
   vec2 q = vUV - 0.5;
   float vig = smoothstep(0.32, 0.86, length(q * vec2(1.0, 0.9)));
-  c *= 1.0 - vig * 0.42;
+  c *= 1.0 - vig * 0.46;
   c += (hash12(vUV * uResolution + fract(uTime) * 91.7) - 0.5) * 0.016;
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }
@@ -1772,12 +1941,12 @@ void main() {
 // ---------------------------------------------------------------------------
 const SURFACE_Y = 22.0;
 const WORLD_RADIUS = 70;
-const SPAWN = { pos: [0.0, 8.6, 18.5], yaw: 0.04, pitch: -0.2 };
+const SPAWN = { pos: [1.0, 10.2, 24.0], yaw: 0.05, pitch: -0.155 };
 
 const POIS = [
-  { id: 'wreck', num: '01', name: 'The Meridian', sub: 'Wreck of a lost galleon', center: [0.0, 4.5, -10.0], radius: 16, markerY: 6.0 },
+  { id: 'wreck', num: '01', name: 'The Meridian', sub: 'Wreck of a lost galleon', center: [-3.5, 6.4, -10.0], radius: 21, markerY: 9.0 },
   { id: 'kelp', num: '02', name: 'Kelp Cathedral', sub: 'A forest in the tide', center: [-38.0, 6.0, 8.0], radius: 18, markerY: 7.5 },
-  { id: 'cave', num: '03', name: 'Luminous Grotto', sub: 'A cave that makes its own light', center: [35.5, 5.4, -35.5], radius: 12, markerY: 5.8 },
+  { id: 'cave', num: '03', name: 'Luminous Grotto', sub: 'A cave lit from within', center: [35.5, 5.4, -35.5], radius: 12, markerY: 5.8 },
 ];
 
 // 2D footprint of the cave passage, used by terrain decor to keep the approach clear.
@@ -1796,8 +1965,8 @@ function heightAt(x, z) {
   let h = 0.25 + 1.05 * Math.sin(x * 0.065 + 0.4) * Math.cos(z * 0.058 - 0.3)
     + 0.45 * Math.sin(x * 0.14 + z * 0.11 + 1.7) + 0.22 * Math.cos(x * 0.26 - z * 0.19);
   h += 1.7 * Math.exp(-(((x + 38) ** 2 + (z - 8) ** 2) / (2 * 18 * 18)));
-  const dw = Math.hypot(x, z + 10);
-  h = lerp(h, 0.28, Math.exp(-(dw * dw) / (2 * 12 * 12)) * 0.92);
+  const dw = Math.hypot(x + 3.5, z + 10);
+  h = lerp(h, 0.28, Math.exp(-(dw * dw) / (2 * 15 * 15)) * 0.92);
   // soft corridor between spawn and wreck, and between wreck and cave mouth
   const ds = Math.hypot(x, z - 14);
   h = lerp(h, 0.3, Math.exp(-(ds * ds) / (2 * 9 * 9)) * 0.6);
@@ -1818,7 +1987,7 @@ function terrainColor(x, z, y, slope, rng) {
   c = cscale(c, 0.96 + ripple * 0.07);
   // darker, cooler sand near the cave approach and below the kelp canopy
   const dc = cavePathDist2D(x, z);
-  c = cmix(c, [0.44, 0.45, 0.44], (1 - smoothstep(5, 15, dc)) * 0.45);
+  c = cmix(c, [0.12, 0.13, 0.15], (1 - smoothstep(2.5, 9.0, dc)) * 0.9);
   const dk = Math.hypot(x + 38, z - 8);
   c = cmix(c, [0.56, 0.58, 0.45], (1 - smoothstep(4, 22, dk)) * 0.45);
   const rockMix = clamp(smoothstep(0.22, 0.55, slope) + smoothstep(2.6, 5.0, y) * 0.7, 0, 1);
@@ -1866,7 +2035,7 @@ function rockColorFn(seed) {
 
 function isClearOfPOIs(x, z, pad) {
   if (Math.hypot(x - SPAWN.pos[0], z - SPAWN.pos[2]) < pad + 2) return false;
-  if (Math.hypot(x - 0, z + 10) < 12 + pad) return false;
+  if (Math.hypot(x + 3.5, z + 10) < 15 + pad) return false;
   if (cavePathDist2D(x, z) < 7.5 + pad) return false;
   return true;
 }
@@ -1879,7 +2048,7 @@ function addCoralCluster(mb, base, height, radius, color, seed, branches = 4) {
   });
   for (let b = 0; b < branches; b++) {
     const ang = (b / branches) * TAU + rng() * 0.9;
-    const lean = 0.25 + rng() * 0.55;
+    const lean = 0.45 + rng() * 0.7;
     const h = height * (0.55 + rng() * 0.55);
     const segs = 6;
     const pts = [], rad = [];
@@ -1889,24 +2058,27 @@ function addCoralCluster(mb, base, height, radius, color, seed, branches = 4) {
       pts.push([base[0] + Math.cos(ang) * curve + Math.sin(t * 5 + b) * 0.08,
                 y0 + t * h,
                 base[2] + Math.sin(ang) * curve + Math.cos(t * 4 + b) * 0.08]);
-      rad.push(lerp(0.17, 0.035, t) * (radius / 0.9) * (0.85 + rng() * 0.25));
+      rad.push(lerp(0.2, 0.05, t) * (radius / 0.9) * (0.85 + rng() * 0.25));
     }
     mb.setTransform(null);
     addTube(mb, pts, rad, 5, color, P(0, 0.7, 0.08), {
-      colorB: cmix(color, [0.95, 0.9, 0.82], 0.45), pB: P(0.1, 0.7, 0.1, 0),
+      colorB: cmix(color, [0.98, 0.92, 0.86], 0.5), pB: P(0.32, 0.7, 0.1, 0),
     });
+    const tipP = pts[segs];
+    addSphere(mb, tipP, 0.12 * (radius / 0.9) * (0.85 + rng() * 0.3), cmix(color, [1, 0.96, 0.9], 0.45), P(0.35, 0.6, 0.12, 0), { segsU: 7, segsV: 5 });
     // side twigs
     const twigs = 2 + ((rng() * 2) | 0);
     for (let w = 0; w < twigs; w++) {
       const at = 0.35 + rng() * 0.45;
       const ang2 = ang + (rng() - 0.5) * 2.4;
-      const len = h * (0.18 + rng() * 0.2);
+      const len = h * (0.2 + rng() * 0.22);
       const p0 = [base[0] + Math.cos(ang) * Math.sin(at * PI * 0.75) * lean * h, y0 + at * h, base[2] + Math.sin(ang) * Math.sin(at * PI * 0.75) * lean * h];
       const p1 = [p0[0] + Math.cos(ang2) * len * 0.55, p0[1] + len * 0.65, p0[2] + Math.sin(ang2) * len * 0.55];
       const p2 = [p0[0] + Math.cos(ang2) * len, p0[1] + len, p0[2] + Math.sin(ang2) * len];
-      addTube(mb, [p0, p1, p2], [0.075 * radius / 0.9, 0.055 * radius / 0.9, 0.022], 4, color, P(0, 0.6, 0.08), {
-        colorB: cmix(color, [0.95, 0.88, 0.8], 0.55), pB: P(0.15, 0.6, 0.1, 0),
+      addTube(mb, [p0, p1, p2], [0.085 * radius / 0.9, 0.065 * radius / 0.9, 0.03], 4, color, P(0, 0.6, 0.08), {
+        colorB: cmix(color, [0.98, 0.9, 0.84], 0.6), pB: P(0.35, 0.6, 0.1, 0),
       });
+      addSphere(mb, p2, 0.085 * (radius / 0.9), cmix(color, [1, 0.95, 0.88], 0.5), P(0.3, 0.55, 0.12, 0), { segsU: 6, segsV: 4 });
     }
   }
 }
@@ -1934,15 +2106,22 @@ function buildDecor(gl) {
   }
 
   // Coral gardens: mostly a ring around the wreck and the mouth of the cave
-  const coralCols = [[0.88, 0.36, 0.48], [0.95, 0.55, 0.26], [0.58, 0.38, 0.82], [0.22, 0.68, 0.64], [0.9, 0.78, 0.32], [0.8, 0.3, 0.36]];
+  const coralCols = [[0.88, 0.36, 0.48], [0.92, 0.45, 0.28], [0.58, 0.38, 0.82], [0.22, 0.68, 0.64], [0.82, 0.3, 0.52], [0.86, 0.5, 0.34]];
   const coralSpots = [
     [10.5, -3.5], [-9.5, -15], [8.5, -18.5], [-12.5, -5.5], [3.5, -21.5], [12, 2.5], [-6.5, 1.5],
     [17.5, -9.5], [15.5, -16], [25.5, -8.5], [20.5, -5.5],
     [-24, 14], [-28, 2], [-45, 22], [-52, 6], [-34, -4.5], [-48, -4],
     [-18, 22], [14, 18], [26, 6], [-21, -12], [32, 3],
   ];
+  const inShipFootprint = (x, z, margin) => {
+    const dx = x - SHIP.pos[0], dz = z - SHIP.pos[2];
+    const c = Math.cos(SHIP.yaw), sn = Math.sin(SHIP.yaw);
+    const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+    return Math.abs(lx) < 4.8 + margin && lz > -15.8 - margin && lz < 15.5 + margin;
+  };
   for (let i = 0; i < coralSpots.length; i++) {
     const [x, z] = coralSpots[i];
+    if (inShipFootprint(x, z, 0.8)) continue;
     const col = coralCols[i % coralCols.length];
     addCoralCluster(mb, [x, 0, z], 1.3 + rng() * 1.5, 0.75 + rng() * 0.45, col, 500 + i * 17, 3 + ((rng() * 3) | 0));
   }
@@ -1952,6 +2131,7 @@ function buildDecor(gl) {
     const [cx, cz] = coralSpots[i % coralSpots.length];
     const ang = rng() * TAU, rr = 1.6 + rng() * 2.6;
     const x = cx + Math.cos(ang) * rr, z = cz + Math.sin(ang) * rr;
+    if (inShipFootprint(x, z, 0.2)) continue;
     const y = heightAt(x, z);
     const col = cmix(coralCols[(i * 3) % coralCols.length], [1, 1, 0.9], 0.25);
     const n = 3 + ((rng() * 4) | 0);
@@ -2010,11 +2190,12 @@ function shipTransomZ(x) {
   return 11.22 + 0.34 * Math.cos(t * PI * 0.5) + 0.1;
 }
 
+const SHIP_SCALE = 1.28;
 const SHIP = {
-  pos: [0.0, 0.0, -10.0],
+  pos: [-3.5, 0.0, -10.0],
   yaw: 0.62,
-  roll: 0.24,
-  pitch: -0.075,
+  roll: 0.4,
+  pitch: -0.085,
   matrix: null,
   colliders: [],
   lanternWorld: [0, 0, 0],
@@ -2025,10 +2206,10 @@ const SHIP = {
 const WOOD_DARK = [0.24, 0.16, 0.10];
 const WOOD_MID = [0.40, 0.28, 0.17];
 const WOOD_LIGHT = [0.52, 0.38, 0.24];
-const SAIL_CLOTH = [0.82, 0.78, 0.66];
+const SAIL_CLOTH = [0.75, 0.7, 0.57];
 const ALGAE_GREEN = [0.30, 0.40, 0.26];
 
-function addSail(mb, cx, topY, z, width, heights, seed, swayAmt, billow = 0.4) {
+function addSail(mb, cx, topY, z, width, heights, seed, swayAmt, billow = 0.4, holes = [], moss = 0.75) {
   const cols = heights.length;
   const rows = [0.0, 0.11, 0.22, 0.33, 0.38, 0.44, 0.56, 0.62, 0.72, 0.85, 1.0];
   const rng = mulberry32(seed);
@@ -2041,20 +2222,24 @@ function addSail(mb, cx, topY, z, width, heights, seed, swayAmt, billow = 0.4) {
       const fr = rows[j];
       const y = topY - fr * heights[i] + Math.sin(u * 9 + seed) * 0.05 * fr;
       const x = cx + (u - 0.5) * width * (1 - 0.07 * fr * fr) + Math.sin(fr * 5 + seed + i) * 0.04 * fr;
-      const zz = z - Math.sin(u * PI) * billow * (0.35 + 0.65 * fr) - Math.sin(fr * PI * 1.3 + i * 0.8) * 0.10 * fr;
-      let col = cmix(SAIL_CLOTH, [0.90, 0.86, 0.74], 1 - fr);
-      col = cmix(col, [0.46, 0.52, 0.40], smoothstep(0.35, 1.0, fr) * 0.75);
-      if (j === stripeLo || j === stripeHi) col = cmix(col, [0.56, 0.26, 0.21], 0.62);
+      const zz = z - Math.sin(u * PI) * billow * (0.3 + 0.7 * fr) - Math.sin(fr * PI * 1.2 + i * 0.9) * 0.14 * fr - Math.sin(u * PI * 3.0 + fr * 2.4 + seed) * 0.2 * fr;
+      let col = cmix(SAIL_CLOTH, [0.82, 0.77, 0.64], 1 - fr);
+      col = cmix(col, [0.44, 0.5, 0.39], smoothstep(0.3, 1.0, fr) * moss);
+      if (j === stripeLo || j === stripeHi) col = cmix(col, [0.48, 0.29, 0.21], 0.6);
       // grime patches
-      col = cscale(col, 0.9 + rng() * 0.14);
-      const n = vnorm([(0.5 - u) * 0.4, 0.25, 1.0]);
+      col = cscale(col, (0.88 + rng() * 0.12) * (0.9 + 0.14 * Math.sin(u * PI * 4.0 + fr * 2.0 + seed)));
+      const fold = Math.cos(fr * 8.0 + i * 1.35 + seed) * (0.2 + 0.6 * fr);
+      const n = vnorm([(0.5 - u) * 0.85 + Math.sin(u * 8.0 + seed) * 0.18, 0.22 + 0.32 * fold, 1.0]);
       const sway = 0.025 + swayAmt * Math.pow(fr, 1.8);
-      row.push(mb.addRaw([x, y, zz], n, col, P(0, 0.25, 0.05, sway)));
+      row.push(mb.addRaw([x, y, zz], n, col, P(0.07, 0.25, 0.04, sway)));
     }
     grid.push(row);
   }
   for (let i = 0; i < cols - 1; i++) {
     for (let j = 0; j < rows.length - 1; j++) {
+      let torn = false;
+      for (const [ci, fromRow] of holes) { if (ci === i && j >= fromRow) { torn = true; break; } }
+      if (torn) continue;
       mb.quad(grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]);
     }
   }
@@ -2101,9 +2286,9 @@ function buildShip(gl) {
 
   // World placement
   const sandY = heightAt(SHIP.pos[0], SHIP.pos[2]);
-  const origin = [SHIP.pos[0], sandY + 2.02, SHIP.pos[2]];
+  const origin = [SHIP.pos[0], sandY + 2.62, SHIP.pos[2]];
   const M = m4mul(m4translate(origin[0], origin[1], origin[2]),
-    m4mul(m4rotY(SHIP.yaw), m4mul(m4rotZ(SHIP.roll), m4rotX(SHIP.pitch))));
+    m4mul(m4rotY(SHIP.yaw), m4mul(m4rotZ(SHIP.roll), m4mul(m4rotX(SHIP.pitch), m4scale(SHIP_SCALE, SHIP_SCALE, SHIP_SCALE)))));
   SHIP.matrix = M;
   SHIP.origin = origin;
   mb.setTransform(M);
@@ -2253,8 +2438,7 @@ function buildShip(gl) {
     for (let i = -2; i <= 2; i++) {
       addBox(mb, [0.1 + i * 0.34, shipDeckY(0.8) + 0.51, 0.9], [0.035, 0.035, 1.1], [0.44, 0.32, 0.2], P(0, 0.6, 0.08));
     }
-    // forecastle hatch and capstan
-    addBox(mb, [0, shipDeckY(-8) + 0.2, -8.2], [0.78, 0.26, 0.95], [0.3, 0.21, 0.13], P(0, 0.65, 0.06));
+    // capstan
     addCylinder(mb, [0, shipDeckY(-5.2), -5.2], [0, shipDeckY(-5.2) + 0.8, -5.2], 0.28, 0.2, 8, [0.34, 0.24, 0.15], P(0, 0.65, 0.07));
     addCylinder(mb, [0, shipDeckY(-5.2) + 0.72, -5.2], [0, shipDeckY(-5.2) + 1.0, -5.2], 0.46, 0.42, 8, [0.4, 0.28, 0.17], P(0, 0.65, 0.07));
   }
@@ -2303,16 +2487,16 @@ function buildShip(gl) {
 
   // ---- Masts, yards, sails --------------------------------------------------
   const mainBase = [0, 1.3, 0.0];
-  const main = addMast(mb, mainBase, 11.8, [0.025, 0.01], 0.34, 0.19, false, 11);
+  const main = addMast(mb, mainBase, 9.6, [0.038, 0.012], 0.34, 0.19, true, 11);
   const foreBase = [0, 1.85, -6.3];
-  const fore = addMast(mb, foreBase, 5.7, [0.05, -0.055], 0.3, 0.21, true, 21);
+  const fore = addMast(mb, foreBase, 5.1, [0.06, -0.06], 0.3, 0.21, true, 21);
   const mizzenBase = [0, 1.95, 6.5];
-  const mizzen = addMast(mb, mizzenBase, 8.8, [-0.02, 0.07], 0.26, 0.15, false, 31);
+  const mizzen = addMast(mb, mizzenBase, 9.2, [-0.035, 0.08], 0.26, 0.15, false, 31);
 
   // Main yard + crow's nest
-  const yardMainY = main.base[1] + 8.0;
+  const yardMainY = main.base[1] + 6.9;
   addCylinder(mb, [-3.6, yardMainY, 0.08], [3.6, yardMainY + 0.28, 0.08], 0.14, 0.11, 7, WOOD_MID, P(0, 0.6, 0.07));
-  const nestY = main.base[1] + 9.7;
+  const nestY = main.base[1] + 8.15;
   addCylinder(mb, [0, nestY, 0], [0, nestY + 0.22, 0], 1.05, 1.0, 10, WOOD_DARK, P(0, 0.55, 0.06));
   for (const s of [0, 1, 2, 3, 4, 5]) {
     const a = (s / 6) * TAU;
@@ -2328,16 +2512,16 @@ function buildShip(gl) {
   }
 
   // Fore yard
-  const yardForeY = fore.base[1] + 3.9;
+  const yardForeY = fore.base[1] + 3.45;
   addCylinder(mb, [-2.5, yardForeY, -6.36], [2.7, yardForeY + 0.32, -6.42], 0.12, 0.09, 7, WOOD_MID, P(0, 0.6, 0.07));
   // Mizzen yard
-  const yardMizY = mizzen.base[1] + 4.6;
+  const yardMizY = mizzen.base[1] + 4.7;
   addCylinder(mb, [-2.1, yardMizY, 6.52], [2.2, yardMizY + 0.35, 6.46], 0.11, 0.08, 7, WOOD_MID, P(0, 0.6, 0.07));
 
   // Sails (jagged, torn, gently moving)
-  addSail(mb, 0, yardMainY - 0.05, -0.22, 6.8, [4.4, 4.2, 5.7, 5.0, 4.0, 5.6, 4.7, 3.4, 2.2], 101, 0.42, 0.55);
-  addSail(mb, 0.1, yardForeY - 0.03, -6.62, 5.0, [2.1, 2.3, 1.3, 2.2, 1.7, 1.1, 2.0, 1.4], 202, 0.3, 0.36);
-  addSail(mb, 0.05, yardMizY - 0.03, 6.28, 4.0, [3.0, 2.6, 3.3, 2.9, 2.2, 2.8, 1.8], 303, 0.3, 0.3);
+  addSail(mb, 0, yardMainY - 0.05, -0.22, 6.9, [4.8, 4.1, 5.7, 5.0, 3.2, 5.5, 4.4, 2.9, 3.9, 1.8], 101, 0.46, 0.72, [[2, 3], [5, 4], [7, 1]], 0.95);
+  addSail(mb, 0.1, yardForeY - 0.03, -6.62, 5.0, [2.2, 2.5, 1.2, 2.3, 1.5, 0.9, 2.0, 1.3, 2.2, 0.85], 202, 0.32, 0.44, [[1, 2], [4, 3], [7, 2]], 0.85);
+  addSail(mb, 0.05, yardMizY - 0.03, 6.28, 4.0, [3.1, 2.7, 3.4, 2.8, 1.9, 2.8, 1.5, 2.2, 1.1], 303, 0.32, 0.36, [[2, 2], [5, 3]], 0.72);
 
   // Faded pennant on the mizzen
   {
@@ -2356,14 +2540,14 @@ function buildShip(gl) {
   }
 
   // ---- Bowsprit -------------------------------------------------------------
-  const bowspritBase = [0, 2.75, -10.0], bowspritTip = [0, 4.75, -16.6];
-  addCylinder(mb, bowspritBase, bowspritTip, 0.24, 0.06, 8, WOOD_MID, P(0, 0.6, 0.07));
-  addCylinder(mb, [0, 3.9, -13.6], [0, 5.2, -19.2], 0.11, 0.03, 6, WOOD_MID, P(0, 0.6, 0.07));
+  const bowspritBase = [0, 2.75, -10.0], bowspritTip = [0, 4.85, -17.4];
+  addCylinder(mb, bowspritBase, bowspritTip, 0.25, 0.06, 8, WOOD_MID, P(0, 0.6, 0.07));
+  addSphere(mb, bowspritTip, 0.12, WOOD_LIGHT, P(0, 0.6, 0.08), { segsU: 7, segsV: 5 });
 
   // ---- Rigging --------------------------------------------------------------
   const foreTop = fore.top, mainTop = main.top, mizTop = mizzen.top;
-  addRope(mb, [mainTop[0], mainTop[1] - 0.7, mainTop[2]], [bowspritTip[0], bowspritTip[1] + 0.3, bowspritTip[2] + 1.2], 1.0, 0.04);
-  addRope(mb, [foreTop[0], foreTop[1], foreTop[2]], [0, 5.1, -19.0], 0.45, 0.035);
+  addRope(mb, [mainTop[0], mainTop[1] - 0.7, mainTop[2]], [bowspritTip[0], bowspritTip[1] + 0.1, bowspritTip[2] + 0.8], 1.0, 0.04);
+  addRope(mb, [foreTop[0], foreTop[1], foreTop[2]], [bowspritTip[0], bowspritTip[1] + 0.1, bowspritTip[2] + 0.5], 0.4, 0.035);
   addRope(mb, [mainTop[0], mainTop[1] - 0.5, mainTop[2]], [mizTop[0] + 0.2, mizTop[1] + 0.4, mizTop[2] + 0.5], 0.7, 0.04);
   addRope(mb, [mizTop[0], mizTop[1] - 0.3, mizTop[2]], [0, 4.55, 10.4], 0.4, 0.035);
   addRope(mb, [mainTop[0], mainTop[1] - 1.0, mainTop[2]], [0, 4.3, -10.6], 0.8, 0.035);
@@ -2394,22 +2578,22 @@ function buildShip(gl) {
   for (let z = -9.6; z <= 9.8; z += 1.4) {
     const hb = shipHalfBeam(z);
     const cy = lerp(shipKeel(z), shipGun(z), 0.72);
-    SHIP.colliders.push({ c: m4transformPoint(M, [0, cy - 0.5, z]), r: Math.max(1.0, hb * 0.86 + 0.2) });
+    SHIP.colliders.push({ c: m4transformPoint(M, [0, cy - 0.5, z]), r: Math.max(1.0, hb * 0.86 + 0.2) * SHIP_SCALE });
   }
-  for (const z of [6.8, 8.2, 9.6]) SHIP.colliders.push({ c: m4transformPoint(M, [0, 3.3, z]), r: 2.3 });
-  for (let k = 0; k < 5; k++) {
-    const y = 2 + k * 2.4;
-    SHIP.colliders.push({ c: m4transformPoint(M, [mainBase[0] + 0.025 * (y - 1.3), y, 0]), r: 0.65 });
+  for (const z of [6.8, 8.2, 9.6]) SHIP.colliders.push({ c: m4transformPoint(M, [0, 3.3, z]), r: 2.3 * SHIP_SCALE });
+  for (let k = 0; k < 4; k++) {
+    const y = 2 + k * 2.2;
+    SHIP.colliders.push({ c: m4transformPoint(M, [mainBase[0] + 0.038 * (y - 1.3), y, 0]), r: 0.62 * SHIP_SCALE });
   }
-  SHIP.colliders.push({ c: m4transformPoint(M, [foreTop[0], foreTop[1] - 1.5, foreTop[2]]), r: 0.75 });
+  SHIP.colliders.push({ c: m4transformPoint(M, [foreTop[0], foreTop[1] - 1.2, foreTop[2]]), r: 0.7 * SHIP_SCALE });
 
   // ---- Debris field (world space) -------------------------------------------
   mb.setTransform(null);
   const plankSpots = [
     [7.6, -4.6, 0.7, 2.2, 0.65, [0.7, 0.12, 0.2]],
     [9.4, -6.2, -0.9, 1.7, 0.8, [-0.1, 0.35, 0.12]],
-    [-8.2, -14.2, -0.3, 2.5, 0.75, [0.18, 0.55, -0.25]],
-    [5.2, -18.6, 0.3, 1.9, 0.6, [-0.15, 0.9, 0.2]],
+    [-16.2, -13.0, -0.3, 2.5, 0.75, [0.18, 0.55, -0.25]],
+    [11.8, -14.8, 0.3, 1.9, 0.6, [-0.15, 0.9, 0.2]],
     [-11.6, -6.8, 1.0, 1.5, 0.9, [0.35, 0.15, -0.1]],
   ];
   for (const [x, z, yaw, len, pitch, rot] of plankSpots) {
@@ -2540,14 +2724,15 @@ function initFish(gl) {
     const a = rng() * TAU, rr = Math.pow(rng(), 0.55) * 6.5;
     school.px[i] = -8 + Math.cos(a) * rr * 1.45;
     school.py[i] = 6.9 + (rng() - 0.5) * 3.0 + Math.sin(a) * 0.5;
-    school.pz[i] = 3.0 + Math.sin(a) * rr * 0.95;
+    school.pz[i] = 3.6 + Math.sin(a) * rr * 0.95;
     school.vx[i] = (rng() - 0.5) * 1.5 + 1.2;
     school.vy[i] = (rng() - 0.5) * 0.3;
     school.vz[i] = (rng() - 0.5) * 1.5 - 1.6;
     school.phase[i] = rng() * TAU;
-    school.scale[i] = 0.85 + rng() * 0.45;
-    const warm = rng() < 0.08;
-    const t = warm ? [1.0, 0.86, 0.68] : [0.93 + rng() * 0.08, 0.97 + rng() * 0.05, 1.0];
+    school.scale[i] = rng() < 0.13 ? 1.2 + rng() * 0.32 : 0.72 + rng() * 0.5;
+    const pick = rng();
+    const warm = pick < 0.11;
+    const t = warm ? [1.0, 0.85 + rng() * 0.08, 0.64] : (pick < 0.27 ? [0.74 + rng() * 0.1, 0.86 + rng() * 0.08, 0.98] : [0.93 + rng() * 0.08, 0.97 + rng() * 0.05, 1.0]);
     school.tint[i * 3] = t[0]; school.tint[i * 3 + 1] = t[1]; school.tint[i * 3 + 2] = t[2];
   }
   reefFish.length = 0;
@@ -2584,7 +2769,7 @@ function initFish(gl) {
 function fishGoal(t, out) {
   out[0] = -8 + 16 * Math.sin(t * 0.075);
   out[1] = 6.5 + 1.9 * Math.sin(t * 0.11 + 0.7);
-  out[2] = -4 + 8.5 * Math.cos(t * 0.06);
+  out[2] = -1.5 + 8.5 * Math.cos(t * 0.06);
 }
 
 const _goal = [0, 0, 0];
@@ -2616,13 +2801,14 @@ function updateSchool(dt, time, sharkPos, playerPos) {
       }
     }
     ax += sepX * 2.5; ay += sepY * 3.0; az += sepZ * 2.5;
+    const breaker = i % 11 === 0 ? 0.32 : 1.0;
     if (cnt > 0) {
-      ax += (aliX / cnt - vx[i]) * 1.15;
-      ay += (aliY / cnt - vy[i]) * 1.15;
-      az += (aliZ / cnt - vz[i]) * 1.15;
-      ax += (cohX / cnt - x) * 0.42;
-      ay += (cohY / cnt - y) * 0.42;
-      az += (cohZ / cnt - z) * 0.42;
+      ax += (aliX / cnt - vx[i]) * 1.15 * breaker;
+      ay += (aliY / cnt - vy[i]) * 1.15 * breaker;
+      az += (aliZ / cnt - vz[i]) * 1.15 * breaker;
+      ax += (cohX / cnt - x) * 0.42 * breaker;
+      ay += (cohY / cnt - y) * 0.42 * breaker;
+      az += (cohZ / cnt - z) * 0.42 * breaker;
     }
     // goal attraction: the school constantly drifts along its roaming loop
     const tgx = gx - x, tgy = gy - y, tgz = gz - z;
@@ -2664,9 +2850,9 @@ function updateSchool(dt, time, sharkPos, playerPos) {
       const col = SHIP.colliders[c];
       const dx = x - col.c[0], dy = y - col.c[1], dz = z - col.c[2];
       const d = Math.hypot(dx, dy, dz);
-      const lim = col.r + 1.8;
+      const lim = col.r + 2.3;
       if (d < lim) {
-        const f = (1 - d / lim) * 14;
+        const f = (1 - d / lim) * 17;
         ax += dx / (d + 0.1) * f; ay += dy / (d + 0.1) * f * 0.6; az += dz / (d + 0.1) * f;
       }
     }
@@ -2703,12 +2889,25 @@ function updateFishInstances(time) {
   for (let i = 0; i < n; i++) {
     const o = i * 16;
     const sp = Math.hypot(vx[i], vy[i], vz[i]) + 1e-5;
+    const ph = phase[i];
+    // per-fish heading wobble so the school never looks like aligned stamps
+    const headOff = 0.3 * Math.sin(ph * 1.7 + time * 0.55 + i * 0.6) + (i % 7 === 0 ? 0.28 * Math.sin(time * 0.8 + ph) : 0.0);
+    const ca = Math.cos(headOff), sa = Math.sin(headOff);
+    const fwx = (vx[i] / sp) * ca - (vz[i] / sp) * sa;
+    const fwz = (vx[i] / sp) * sa + (vz[i] / sp) * ca;
+    const fwy = vy[i] / sp * 0.8 + 0.06 * Math.sin(time * 0.9 + ph * 2.3);
+    // bank the fish around its forward axis
+    const bank = 0.42 * Math.sin(ph * 2.3 + time * 1.15 + i);
+    const rx = -fwz, rz = fwx;
+    const rl = Math.hypot(rx, rz) + 1e-5;
+    const ux = (rx / rl) * bank, uz = (rz / rl) * bank;
+    const ul = Math.hypot(ux, 1.0, uz);
     data[o] = px[i]; data[o + 1] = py[i]; data[o + 2] = pz[i];
-    data[o + 3] = scale[i]; data[o + 4] = phase[i]; data[o + 5] = 0.10 + 0.04 * Math.sin(phase[i]);
-    data[o + 6] = 0.035 * Math.sin(time * 0.7 + phase[i] * 2.0);
+    data[o + 3] = scale[i]; data[o + 4] = ph; data[o + 5] = 0.075 + 0.065 * Math.abs(Math.sin(ph * 1.9));
+    data[o + 6] = 0.03 * Math.sin(time * 0.55 + ph * 2.0);
     data[o + 7] = tint[i * 3]; data[o + 8] = tint[i * 3 + 1]; data[o + 9] = tint[i * 3 + 2];
-    data[o + 10] = vx[i] / sp; data[o + 11] = vy[i] / sp; data[o + 12] = vz[i] / sp;
-    data[o + 13] = 0.0; data[o + 14] = 1.0; data[o + 15] = 0.0;
+    data[o + 10] = fwx; data[o + 11] = fwy; data[o + 12] = fwz;
+    data[o + 13] = ux / ul; data[o + 14] = 1.0 / ul; data[o + 15] = uz / ul;
   }
   for (let k = 0; k < reefFish.length; k++) {
     const f = reefFish[k];
@@ -2760,8 +2959,8 @@ const SHARK = {
 };
 
 const SHARK_WAYPOINTS = [
-  [2.0, 9.4, 12.0],
-  [-14.0, 9.2, 15.0],
+  [2.0, 6.2, 13.6],
+  [-14.0, 8.4, 15.0],
   [-27.0, 8.6, 20.0],
   [-39.0, 8.2, 16.0],
   [-45.0, 7.2, 4.0],
@@ -2787,6 +2986,7 @@ const SHARK_WAYPOINTS = [
   [22.0, 4.5, -13.0],
   [19.0, 5.3, -7.8],
   [14.5, 7.4, 0.5],
+  [8.5, 6.9, 10.8],
 ];
 
 function makeClosedPath(points, subdiv = 24) {
@@ -2833,19 +3033,20 @@ function initShark(gl) {
   let best = 1e9, bestI = 0;
   for (let i = 0; i < SHARK.path.pos.length; i++) {
     const p = SHARK.path.pos[i];
-    const d = Math.hypot(p[0] - 5.5, p[1] - 9.0, p[2] - 9.4);
+    const d = Math.hypot(p[0] - 3.2, p[1] - 6.2, p[2] - 13.4);
     if (d < best) { best = d; bestI = i; }
   }
   SHARK.s = SHARK.path.cum[bestI];
   updateSharkTransform(0, 0);
 
   const mb = new MeshBuilder();
-  const top = [0.20, 0.27, 0.34], side = [0.36, 0.44, 0.50], belly = [0.86, 0.87, 0.83];
+  const top = [0.13, 0.19, 0.26], side = [0.33, 0.41, 0.47], belly = [0.9, 0.9, 0.86];
   const prm = P(0.0, 0.3, 0.42, 0.0);
   const stations = [
-    [2.3, 0.02], [2.15, 0.14], [1.9, 0.27], [1.55, 0.39], [1.1, 0.49], [0.55, 0.56],
-    [-0.1, 0.57], [-0.7, 0.49], [-1.25, 0.37], [-1.75, 0.24], [-2.15, 0.14], [-2.4, 0.085], [-2.62, 0.05],
+    [2.5, 0.015], [2.35, 0.11], [2.1, 0.21], [1.8, 0.31], [1.4, 0.41], [0.9, 0.48], [0.3, 0.5],
+    [-0.3, 0.46], [-0.9, 0.38], [-1.45, 0.27], [-1.95, 0.16], [-2.3, 0.095], [-2.55, 0.058], [-2.72, 0.038],
   ];
+  const YS = 1.02, ZS = 0.74;
   const radiusAt = (x) => {
     for (let i = 0; i < stations.length - 1; i++) {
       if (x <= stations[i][0] && x >= stations[i + 1][0]) {
@@ -2853,27 +3054,29 @@ function initShark(gl) {
         return lerp(stations[i][1], stations[i + 1][1], t);
       }
     }
-    return 0.1;
+    return 0.06;
   };
-  const segs = 12;
+  const segs = 14;
   const rings = [];
   for (const [x, r] of stations) {
     const ring = [];
     for (let j = 0; j <= segs; j++) {
       const a = (j / segs) * TAU;
       const cy = Math.cos(a), sz = Math.sin(a);
-      const y = cy * r * 1.12;
-      const z = sz * r * 0.86;
+      const y = cy * r * YS;
+      const z = sz * r * ZS;
       let col;
-      if (cy >= 0) col = cmix(side, top, smoothstep(0.1, 0.8, cy));
-      else col = cmix(side, belly, smoothstep(0.1, 0.8, -cy));
-      // lighter flank highlight and darker snout
-      col = cmix(col, [0.52, 0.6, 0.64], Math.exp(-Math.pow((cy + 0.05) * 4.0, 2)) * 0.22);
-      if (x > 1.6 && cy < 0.05) col = cmix(col, [0.10, 0.13, 0.17], smoothstep(1.6, 2.15, x) * smoothstep(0.05, 0.55, -cy) * 0.75);
-      if (x > 1.7) col = cmix(col, [0.14, 0.18, 0.22], smoothstep(1.7, 2.25, x) * 0.35);
-      const saddle = Math.exp(-Math.pow((x - 0.35) / 0.55, 2)) + 0.6 * Math.exp(-Math.pow((x + 1.15) / 0.45, 2));
-      if (cy > 0.25) col = cscale(col, 1.0 - 0.14 * saddle);
-      const n = vnorm([x > 1.2 ? 0.24 : 0, cy, sz * 0.72]);
+      if (cy >= 0) col = cmix(side, top, smoothstep(0.08, 0.72, cy));
+      else col = cmix(side, belly, smoothstep(0.06, 0.68, -cy));
+      // bright lateral sheen along the flank
+      col = cmix(col, [0.6, 0.68, 0.72], Math.exp(-Math.pow((cy + 0.02) * 4.2, 2)) * 0.3);
+      // dark snout top and mouth-underside shading
+      if (x > 1.55 && cy < 0.02) col = cmix(col, [0.08, 0.11, 0.15], smoothstep(1.55, 2.2, x) * smoothstep(0.02, 0.5, -cy) * 0.8);
+      if (x > 1.7) col = cmix(col, [0.1, 0.14, 0.19], smoothstep(1.7, 2.35, x) * 0.42);
+      // faint saddle markings
+      const saddle = Math.exp(-Math.pow((x - 0.4) / 0.55, 2)) + 0.65 * Math.exp(-Math.pow((x + 1.2) / 0.42, 2));
+      if (cy > 0.22) col = cscale(col, 1.0 - 0.16 * saddle);
+      const n = vnorm([x > 1.2 ? 0.25 : 0, cy, sz * 0.78]);
       ring.push(mb.addRaw([x, y, z], n, col, prm));
     }
     rings.push(ring);
@@ -2883,50 +3086,70 @@ function initShark(gl) {
   }
   // gill slits
   for (const sx of [-1, 1]) {
-    for (const gx of [1.5, 1.37, 1.24, 1.11, 0.98]) {
+    for (const gx of [1.52, 1.4, 1.28, 1.16, 1.04]) {
       const r = radiusAt(gx);
-      addBox(mb, [gx, -0.06, sx * (r * 0.84 + 0.004)], [0.012, 0.105, 0.012], [0.15, 0.21, 0.27], prm, [0, 0, sx * -0.16]);
+      addBox(mb, [gx, -0.055, sx * (r * ZS + 0.006)], [0.012, 0.1, 0.012], [0.13, 0.19, 0.25], prm, [0, 0, sx * -0.16]);
     }
   }
-  // eyes
+  // eyes with a dark socket
   for (const sx of [-1, 1]) {
-    addSphere(mb, [1.86, 0.115, sx * 0.235], 0.045, [0.015, 0.018, 0.022], P(0, 0, 0.8, 0), { segsU: 8, segsV: 6 });
+    const ez = radiusAt(1.8) * ZS * 0.9;
+    addSphere(mb, [1.8, 0.095, sx * ez], 0.05, [0.012, 0.015, 0.02], P(0, 0, 0.9, 0), { segsU: 8, segsV: 6 });
+    addSphere(mb, [1.78, 0.1, sx * (ez - 0.018)], 0.072, [0.08, 0.11, 0.14], prm, { segsU: 8, segsV: 6, scale: [0.7, 0.7, 0.35] });
   }
-  // dorsal fin (slightly thick)
-  const finDark = [0.19, 0.26, 0.33], finMid = [0.27, 0.35, 0.42];
-  for (const dz of [-0.035, 0.035]) {
-    const a = mb.addRaw([0.62, 0.5, dz], [0, 0.4, 1], finMid, prm);
-    const b = mb.addRaw([-0.32, 1.16, dz], [0, 0.4, 1], finDark, prm);
-    const c = mb.addRaw([-0.34, 0.5, dz], [0, 0.4, 1], finDark, prm);
-    mb.tri(a, b, c);
-  }
-  // second dorsal
+  // slightly open mouth: dark slit with a pale lower jaw edge
+  addBox(mb, [2.04, -0.165, 0], [0.29, 0.024, 0.155], [0.05, 0.065, 0.09], prm, [0, 0, 0.27]);
+  addBox(mb, [1.99, -0.21, 0], [0.2, 0.02, 0.115], [0.52, 0.56, 0.56], prm, [0, 0, 0.22]);
+  // dorsal fins (thin planes, slightly offset for body)
+  const finDark = [0.2, 0.27, 0.34], finMid = [0.3, 0.38, 0.44], finEdge = [0.44, 0.52, 0.57];
   for (const dz of [-0.03, 0.03]) {
-    const a = mb.addRaw([-1.15, 0.33, dz], [0, 0.4, 1], finMid, prm);
-    const b = mb.addRaw([-1.55, 0.62, dz], [0, 0.4, 1], finDark, prm);
-    const c = mb.addRaw([-1.62, 0.26, dz], [0, 0.4, 1], finDark, prm);
-    mb.tri(a, b, c);
+    const a1 = mb.addRaw([0.82, 0.4, dz], [0, 0.4, 1], finMid, prm);
+    const b1 = mb.addRaw([-0.34, 1.16, dz], [0, 0.4, 1], finDark, prm);
+    const c1 = mb.addRaw([-0.4, 0.5, dz], [0, 0.4, 1], finDark, prm);
+    const d1 = mb.addRaw([-0.6, 0.58, dz], [0, 0.4, 1], finEdge, prm);
+    mb.tri(a1, b1, c1);
+    mb.tri(c1, b1, d1);
   }
-  // tail fin (crescent)
-  const tA = mb.addRaw([-2.35, 0.15, 0], [0, 0.3, 1], finDark, prm);
-  const tB = mb.addRaw([-3.38, 1.02, 0], [0, 0.3, 1], finDark, prm);
-  const tC = mb.addRaw([-2.72, 0.06, 0], [0, 0.3, 1], finMid, prm);
-  const tD = mb.addRaw([-2.35, -0.12, 0], [0, 0.3, 1], finDark, prm);
-  const tE = mb.addRaw([-3.14, -0.82, 0], [0, 0.3, 1], finDark, prm);
-  mb.tri(tA, tB, tC); mb.tri(tD, tC, tE);
+  for (const dz of [-0.025, 0.025]) {
+    const a1 = mb.addRaw([-1.2, 0.3, dz], [0, 0.4, 1], finMid, prm);
+    const b1 = mb.addRaw([-1.62, 0.64, dz], [0, 0.4, 1], finDark, prm);
+    const c1 = mb.addRaw([-1.72, 0.24, dz], [0, 0.4, 1], finDark, prm);
+    mb.tri(a1, b1, c1);
+  }
+  // caudal fin: clear crescent with an upper and a lower lobe
+  // Caudal fin: lobes grow directly out of the tail stock so there is no gap at the joint.
+  for (const dz of [-0.022, 0.022]) {
+    const tRootTop = mb.addRaw([-2.56, 0.062, dz], [0, 0.3, 1], finMid, prm);
+    const tRootMid = mb.addRaw([-2.66, 0.0, dz], [0, 0.3, 1], finMid, prm);
+    const tRootBot = mb.addRaw([-2.56, -0.062, dz], [0, 0.3, 1], finMid, prm);
+    const tUpTip = mb.addRaw([-3.52, 1.02, dz], [0, 0.3, 1], finDark, prm);
+    const tLoMid = mb.addRaw([-3.08, 0.42, dz], [0, 0.3, 1], finEdge, prm);
+    const tNotch = mb.addRaw([-2.86, 0.02, dz], [0, 0.3, 1], finMid, prm);
+    const tLoMid2 = mb.addRaw([-3.0, -0.36, dz], [0, 0.3, 1], finEdge, prm);
+    const tLoTip = mb.addRaw([-3.26, -0.84, dz], [0, 0.3, 1], finDark, prm);
+    // upper and lower lobes, plus a small gusset filling the fork root
+    mb.tri(tRootTop, tUpTip, tNotch);
+    mb.tri(tRootTop, tNotch, tRootMid);
+    mb.tri(tRootMid, tNotch, tRootBot);
+    mb.tri(tNotch, tLoTip, tRootBot);
+    mb.tri(tNotch, tLoMid2, tLoTip);
+    mb.tri(tRootTop, tLoMid, tUpTip);
+  }
   // pectoral fins
   for (const s of [-1, 1]) {
-    const p0 = mb.addRaw([1.02, -0.16, s * 0.36], [0, 0.6, 0.6 * s], finMid, prm);
-    const p1 = mb.addRaw([0.15, -0.34, s * 0.36], [0, 0.6, 0.6 * s], finMid, prm);
-    const p2 = mb.addRaw([0.22, -0.5, s * 1.45], [0, 0.6, 0.6 * s], finDark, prm);
-    const p3 = mb.addRaw([0.55, -0.3, s * 1.2], [0, 0.6, 0.6 * s], finDark, prm);
+    const zr = radiusAt(0.95) * ZS * 0.82;
+    const p0 = mb.addRaw([1.08, -0.14, s * zr], [0, 0.6, 0.6 * s], finMid, prm);
+    const p1 = mb.addRaw([0.18, -0.32, s * zr], [0, 0.6, 0.6 * s], finMid, prm);
+    const p2 = mb.addRaw([0.2, -0.55, s * 1.62], [0, 0.6, 0.6 * s], finDark, prm);
+    const p3 = mb.addRaw([0.62, -0.28, s * 1.3], [0, 0.6, 0.6 * s], finDark, prm);
     mb.tri(p0, p3, p2); mb.tri(p0, p2, p1);
   }
   // pelvic fins
   for (const s of [-1, 1]) {
-    const p0 = mb.addRaw([-0.45, -0.44, s * 0.22], [0, 0.5, 0.5 * s], finMid, prm);
-    const p1 = mb.addRaw([-0.95, -0.44, s * 0.22], [0, 0.5, 0.5 * s], finMid, prm);
-    const p2 = mb.addRaw([-0.85, -0.7, s * 0.62], [0, 0.5, 0.5 * s], finDark, prm);
+    const zr = radiusAt(-0.7) * ZS * 0.82;
+    const p0 = mb.addRaw([-0.42, -0.38, s * zr], [0, 0.5, 0.5 * s], finMid, prm);
+    const p1 = mb.addRaw([-0.9, -0.36, s * zr], [0, 0.5, 0.5 * s], finMid, prm);
+    const p2 = mb.addRaw([-0.84, -0.56, s * 0.5], [0, 0.5, 0.5 * s], finDark, prm);
     mb.tri(p0, p2, p1);
   }
   SHARK.mesh = mb.build(gl);
@@ -2966,7 +3189,7 @@ function updateSharkTransform(time, dt) {
   const up = vnorm([upRef[0] - side[0] * bank, upRef[1] - side[1] * bank, upRef[2] - side[2] * bank]);
   SHARK.pos[0] = _sp[0]; SHARK.pos[1] = _sp[1]; SHARK.pos[2] = _sp[2];
   SHARK.fwd = fwd;
-  SHARK.model = m4basis(fwd, up, _sp);
+  SHARK.model = m4mul(m4basis(fwd, up, _sp), m4scale(0.74, 0.74, 0.74));
 }
 
 function updateShark(dt) {
@@ -2989,30 +3212,39 @@ const KELP = { count: 0, mesh: null, instBuf: null, gl: null, stride: 48 };
 
 function buildKelpBaseMesh(gl) {
   const mb = new MeshBuilder();
-  const segs = 14;
-  const prm = P(0.0, 0.35, 0.2, 0.0);
-  const idx = [];
-  for (let j = 0; j <= segs; j++) {
-    const v = j / segs;
-    idx.push([mb.addRaw([-1, v, 0], [0, 0, 1], [1, 1, 1], prm), mb.addRaw([1, v, 0], [0, 0, 1], [1, 1, 1], prm)]);
+  const segs = 12;
+  const prm = P(0.0, 0.0, 0.0, 0.0);
+  for (const frond of [0, -1, 1, 2]) {
+    const rows = [];
+    for (let j = 0; j <= segs; j++) {
+      const v = j / segs;
+      rows.push([
+        mb.addRaw([-1, v, frond], [0, 0, 1], [1, 1, 1], prm),
+        mb.addRaw([1, v, frond], [0, 0, 1], [1, 1, 1], prm),
+      ]);
+    }
+    for (let j = 0; j < segs; j++) mb.quad(rows[j][0], rows[j][1], rows[j + 1][1], rows[j + 1][0]);
   }
-  for (let j = 0; j < segs; j++) mb.quad(idx[j][0], idx[j][1], idx[j + 1][1], idx[j + 1][0]);
   return mb.build(gl);
+}
+
+function kelpLaneX(z) {
+  return -38 + Math.sin(z * 0.16) * 2.5;
 }
 
 function initKelp(gl) {
   const rng = mulberry32(31337);
   const list = [];
   const tints = [
-    [0.42, 0.46, 0.18], [0.34, 0.42, 0.17], [0.52, 0.5, 0.22], [0.4, 0.48, 0.2],
-    [0.58, 0.52, 0.24], [0.3, 0.4, 0.19], [0.48, 0.44, 0.16],
+    [0.36, 0.42, 0.16], [0.3, 0.38, 0.15], [0.44, 0.44, 0.18], [0.34, 0.4, 0.17],
+    [0.5, 0.46, 0.2], [0.27, 0.36, 0.16], [0.42, 0.38, 0.14], [0.4, 0.45, 0.22],
   ];
   const add = (x, z, hMin, hMax, bendX, bendZ) => {
     const t = tints[(rng() * tints.length) | 0];
     list.push({
-      base: [x, heightAt(x, z) - 0.15, z],
+      base: [x, heightAt(x, z) - 0.28, z],
       height: lerp(hMin, hMax, rng()),
-      width: 0.28 + rng() * 0.32,
+      width: 0.22 + rng() * 0.24,
       phase: rng() * TAU,
       yaw: rng() * TAU,
       tint: cjitter(t, rng, 0.14),
@@ -3022,12 +3254,12 @@ function initKelp(gl) {
 
   // Main forest: an elliptical grove centred at (-38, 8)
   let guard = 0;
-  while (list.length < 336 && guard++ < 5000) {
+  while (list.length < 352 && guard++ < 9000) {
     const a = rng() * TAU, rr = Math.sqrt(rng());
     const x = -38 + Math.cos(a) * rr * 19.5, z = 8 + Math.sin(a) * rr * 16.5;
     // keep a loose meandering clearing so a diver can weave through
-    const lane = Math.abs(x + 38 - Math.sin(z * 0.22) * 4.5);
-    if (lane < 2.5) continue;
+    const lane = Math.abs(x - kelpLaneX(z));
+    if (lane < 4.9) continue;
     if (cavePathDist2D(x, z) < 6) continue;
     const edge = rr;
     add(x, z, lerp(7.5, 13.8, edge), lerp(11.0, 16.5, edge), undefined, undefined);
@@ -3225,12 +3457,12 @@ function addMushroomCluster(mb, fr, ang, color, rng, count, big) {
     });
     const cr = (big ? 0.22 : 0.14) + rng() * (big ? 0.22 : 0.12);
     const capCol = cmix(color, [1, 1, 1], 0.03);
-    addSphere(mb, [p2[0], p2[1] + 0.02, p2[2]], cr, capCol, P(1.35, 0.0, 0.25, 0), {
+    addSphere(mb, [p2[0], p2[1] + 0.02, p2[2]], cr, capCol, P(1.05, 0.0, 0.25, 0), {
       segsU: 10, segsV: 6, scale: [1, 0.5, 1],
       colorFn: (d) => cmix(cmix(color, [1, 1, 0.95], 0.2), capCol, clamp(0.5 - d[1] * 0.5, 0, 1)),
-      emisTop: 1.55, emisBottom: 0.7,
+      emisTop: 1.2, emisBottom: 0.52,
     });
-    addGlow([p2[0], p2[1] + 0.06, p2[2]], cr * (3.0 + rng() * 1.4), color, 0.34, rng() * TAU);
+    addGlow([p2[0], p2[1] + 0.06, p2[2]], cr * (2.4 + rng() * 1.2), color, 0.25, rng() * TAU);
   }
 }
 
@@ -3248,10 +3480,10 @@ function addAnemoneCluster(mb, base, dir, color, rng, count, height) {
     const r = 0.05 + rng() * 0.035;
     addTube(mb, [p0, p1, p2], [r * 1.3, r, r * 0.72], 5, cscale(color, 0.32), P(0.15, 0.15, 0.1, 0), {
       colors: [cscale(color, 0.25), cmix(color, [0.25, 0.3, 0.32], 0.25), cmix(color, [1, 1, 1], 0.25)],
-      pA: P(0.1, 0.15, 0.1, 0), pB: P(1.5, 0.1, 0.12, 0),
+      pA: P(0.08, 0.15, 0.1, 0), pB: P(1.15, 0.1, 0.12, 0),
     });
-    addSphere(mb, p2, r * 2.2, cmix(color, [1, 1, 0.95], 0.1), P(1.4, 0, 0.15, 0), { segsU: 8, segsV: 5, scale: [1, 0.85, 1] });
-    addGlow(p2, 0.55 + rng() * 0.4, color, 0.4, rng() * TAU);
+    addSphere(mb, p2, r * 2.2, cmix(color, [1, 1, 0.95], 0.08), P(1.1, 0, 0.15, 0), { segsU: 8, segsV: 5, scale: [1, 0.85, 1] });
+    addGlow(p2, 0.5 + rng() * 0.38, color, 0.3, rng() * TAU);
   }
 }
 
@@ -3263,8 +3495,8 @@ function addGlowWorms(mb, fr, rng, count, color, ceilingOnly) {
     const tip = [top[0] + (rng() - 0.5) * 0.25, top[1] - len, top[2] + (rng() - 0.5) * 0.25];
     addTube(mb, [top, [lerp(top[0], tip[0], 0.5) + 0.04, lerp(top[1], tip[1], 0.5), lerp(top[2], tip[2], 0.5)], tip],
       [0.028, 0.022, 0.018], 4, [0.16, 0.22, 0.25], P(0.05, 0.1, 0.2, 0.06));
-    addSphere(mb, tip, 0.065 + rng() * 0.03, cmix(color, [1, 1, 1], 0.12), P(1.7, 0, 0.1, 0), { segsU: 7, segsV: 5 });
-    addGlow(tip, 0.55 + rng() * 0.42, color, 0.42, rng() * TAU);
+    addSphere(mb, tip, 0.065 + rng() * 0.03, cmix(color, [1, 1, 1], 0.1), P(1.4, 0, 0.1, 0), { segsU: 7, segsV: 5 });
+    addGlow(tip, 0.5 + rng() * 0.4, color, 0.34, rng() * TAU);
   }
 }
 
@@ -3275,8 +3507,8 @@ function addCrystalCluster(mb, base, color, rng, count, scale) {
     const p0 = [base[0] + dx * rng() * 0.45, base[1], base[2] + dz * rng() * 0.45];
     const p1 = [p0[0] + dx * Math.sin(tilt) * h, p0[1] + Math.cos(tilt) * h, p0[2] + dz * Math.sin(tilt) * h];
     const cA = cmix(color, [0.1, 0.2, 0.35], 0.4), cB = cmix(color, [1, 1, 1], 0.35);
-    addCylinder(mb, p0, p1, r, 0.015, 6, cA, P(0.22, 0.1, 0.85), { colorB: cB, pB: P(0.95, 0.1, 0.85), caps: false });
-    addGlow(vlerp(p0, p1, 0.62), 1.05 * scale + rng() * 0.5, color, 0.2, rng() * TAU);
+    addCylinder(mb, p0, p1, r, 0.015, 6, cA, P(0.18, 0.1, 0.85), { colorB: cB, pB: P(0.8, 0.1, 0.85), caps: false });
+    addGlow(vlerp(p0, p1, 0.62), 1.0 * scale + rng() * 0.45, color, 0.16, rng() * TAU);
   }
 }
 
@@ -3295,16 +3527,19 @@ function addWallMushrooms(mb, base, outDir, color, rng, count, size) {
       colorB: cmix(color, [0.9, 0.95, 0.92], 0.4), pB: P(0.45, 0.1, 0.1, 0),
     });
     const cr = (0.2 + rng() * 0.2) * size;
-    addSphere(mb, [p1[0], p1[1] + 0.02, p1[2]], cr, cmix(color, [1, 1, 1], 0.03), P(1.3, 0, 0.25, 0), {
+    addSphere(mb, [p1[0], p1[1] + 0.02, p1[2]], cr, cmix(color, [1, 1, 1], 0.03), P(1.05, 0, 0.25, 0), {
       segsU: 10, segsV: 6, scale: [1, 0.5, 1],
       colorFn: (d) => cmix(cmix(color, [1, 1, 0.95], 0.18), cmix(color, [1, 1, 1], 0.03), clamp(0.5 - d[1] * 0.5, 0, 1)),
-      emisTop: 1.5, emisBottom: 0.68,
+      emisTop: 1.2, emisBottom: 0.52,
     });
-    addGlow([p1[0], p1[1] + 0.05, p1[2]], cr * (2.6 + rng() * 1.3), color, 0.27, rng() * TAU);
+    addGlow([p1[0], p1[1] + 0.05, p1[2]], cr * (2.2 + rng() * 1.1), color, 0.2, rng() * TAU);
   }
 }
 
 function addWallCrystals(mb, base, color, rng, count, scale) {
+  addBlob(mb, [base[0], base[1], base[2] + 0.25], 0.7 * scale, [0.11, 0.14, 0.18], P(0, 0.05, 0.2), rng() * 30, {
+    segsU: 9, segsV: 6, rough: 0.34, freq: 1.9, scale: [1.25, 1.0, 0.7], normalJitter: 0.5,
+  });
   for (let k = 0; k < count; k++) {
     const a = rng() * TAU, spread = 0.8 * scale;
     const dx = Math.cos(a) * spread, dy = Math.sin(a) * spread * 0.8 + 0.15;
@@ -3314,8 +3549,8 @@ function addWallCrystals(mb, base, color, rng, count, scale) {
     const p1 = [p0[0] + dir[0] * len, p0[1] + dir[1] * len, p0[2] + dir[2] * len];
     const r = (0.1 + rng() * 0.11) * scale;
     const cA = cmix(color, [0.08, 0.16, 0.3], 0.35), cB = cmix(color, [1, 1, 1], 0.25);
-    addCylinder(mb, p0, p1, r, 0.018, 6, cA, P(0.2, 0.05, 0.85), { colorB: cB, pB: P(0.95, 0.05, 0.85), caps: false });
-    addGlow(vlerp(p0, p1, 0.6), 0.95 * scale + rng() * 0.6, color, 0.19, rng() * TAU);
+    addCylinder(mb, p0, p1, r, 0.018, 6, cA, P(0.16, 0.05, 0.85), { colorB: cB, pB: P(0.78, 0.05, 0.85), caps: false });
+    addGlow(vlerp(p0, p1, 0.6), 0.9 * scale + rng() * 0.5, color, 0.15, rng() * TAU);
   }
 }
 
@@ -3331,12 +3566,12 @@ function addBackWallGarden(mb, rng) {
   for (const sp of spots) {
     const base = [sp.x, sp.y, bz + (rng() - 0.5) * 0.25];
     const out = vnorm([(sp.x - bx) * 0.12, (sp.y - by) * 0.12, 1.0]);
-    addWallMushrooms(mb, base, out, sp.col, rng, sp.n, sp.size);
+    addWallMushrooms(mb, base, out, sp.col, rng, sp.n, sp.size * 0.82);
   }
   const crystals = [
     [bx - 4.3, 2.7, FLUO.cyan, 6, 1.5], [bx + 4.2, 2.9, FLUO.magenta, 5, 1.35], [bx + 0.6, 9.9, FLUO.aqua, 5, 1.2],
   ];
-  for (const [x, y, col, n, sc] of crystals) addWallCrystals(mb, [x, y, bz - 0.1], col, rng, n, sc);
+  for (const [x, y, col, n, sc] of crystals) addWallCrystals(mb, [x, y, bz - 0.1], col, rng, n, sc * 0.82);
   // hanging luminous tendrils over the pool
   for (let k = 0; k < 14; k++) {
     const x = bx + (rng() - 0.5) * 9.5, yTop = by + 5.6 + rng() * 1.2;
@@ -3375,15 +3610,15 @@ function addHeartTree(mb, rng) {
       rad.push(lerp(0.17, 0.045, t));
     }
     addTube(mb, pts, rad, 6, [0.18, 0.28, 0.5], P(0.25, 0.05, 0.2, 0), {
-      colorB: cmix(b.col, [0.85, 0.95, 1], 0.25), pB: P(1.15, 0.05, 0.2, 0),
+      colorB: cmix(b.col, [0.85, 0.95, 1], 0.2), pB: P(0.92, 0.05, 0.2, 0),
     });
     // endpoint bulb and a couple of side bulbs
     for (const ti of [0.55, 0.8, 1.0]) {
       const t = ti, idx = Math.min(7, Math.round(t * 7));
       const p = pts[idx];
       const rr = 0.16 - 0.05 * t;
-      addSphere(mb, [p[0], p[1] + 0.05, p[2]], rr, cmix(b.col, [1, 1, 1], 0.08), P(1.45, 0, 0.2, 0), { segsU: 9, segsV: 6, scale: [1, 1.15, 1] });
-      addGlow([p[0], p[1] + 0.05, p[2]], 1.1 + rng() * 0.5, b.col, 0.3, rng() * TAU);
+      addSphere(mb, [p[0], p[1] + 0.05, p[2]], rr, cmix(b.col, [1, 1, 1], 0.06), P(1.15, 0, 0.2, 0), { segsU: 9, segsV: 6, scale: [1, 1.15, 1] });
+      addGlow([p[0], p[1] + 0.05, p[2]], 1.0 + rng() * 0.45, b.col, 0.23, rng() * TAU);
     }
   }
 }
@@ -3444,30 +3679,105 @@ function buildCave(gl) {
     for (let j = 0; j < A; j++) mb.tri(ring[j], ring[j + 1], apexIdx);
   }
 
+  // Faceted rock buttresses around the chamber give its walls volume and catch the fill light
+  const buttresses = [
+    [0.79, 0.12, 1.8], [0.86, 0.42, 1.9], [0.92, 0.08, 1.7],
+    [0.80, 3.02, 1.8], [0.87, 2.72, 1.9], [0.93, 3.08, 1.7],
+    [0.82, 0.66, 1.6], [0.90, 2.48, 1.65], [0.85, 1.2, 1.5], [0.91, 1.94, 1.5],
+    [0.84, -0.32, 1.6], [0.92, -2.82, 1.65],
+  ];
+  for (const [bf, bang, brb] of buttresses) {
+    const fr = caveFrameAt(bf);
+    const wp = caveWallOffset(fr, bang, caveRadius(fr, bang) * 0.94);
+    addBlob(mb, wp, brb, [0.14, 0.18, 0.24], P(0, 0, 0.16), rng() * 60 + 2, {
+      segsU: 11, segsV: 8, scale: [1.25, 1.0, 0.8], rough: 0.36, freq: 1.8 + rng() * 0.4, normalJitter: 0.58,
+      colorFn: (d, n1) => {
+        const col = cmix([0.07, 0.1, 0.15], [0.28, 0.32, 0.39], clamp(n1 * 1.3 - 0.1, 0, 1));
+        return cmix(col, [0.16, 0.27, 0.31], smoothstep(0.2, 0.95, d[1] * 0.5 + 0.5) * 0.35);
+      },
+    });
+  }
+
+  const mbOut = new MeshBuilder();
+
   // ---- Exterior massif: huge boulders stacked around the passage ------------
   const boulderStarts = [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62];
   for (const bi of boulderStarts) {
     const sm = CAVE.samples[Math.min(N - 2, bi)];
-    const count = sm.r > 6.5 ? 4 : 3;
+    const early = bi <= 8, mouthRing = bi === 11;
+    const count = early ? 2 : (sm.r > 6.5 ? 4 : 3);
     for (let k = 0; k < count; k++) {
-      const ang = (-42 + rng() * 264) * PI / 180;
-      const rb = (sm.r > 6.5 ? 3.6 : 2.2) + rng() * (sm.r > 6.5 ? 2.2 : 1.4);
-      const off = sm.r * 1.06 + rb * 1.52;
+      const ang = early ? ((18 + (k + 0.3 + rng() * 0.4) / 2 * 144) * PI / 180) : ((-42 + rng() * 264) * PI / 180);
+      const rb = early ? 0.95 + rng() * 0.55 : (mouthRing ? 1.3 + rng() * 0.8 : ((sm.r > 6.5 ? 3.1 : 2.25) + rng() * (sm.r > 6.5 ? 1.9 : 1.35)));
+      const off = sm.r * 1.06 + rb * 1.9;
       const dirv = [sm.U[0] * Math.cos(ang) * 1.05 + sm.V[0] * Math.sin(ang) * 0.93,
                     sm.U[1] * Math.cos(ang) * 1.05 + sm.V[1] * Math.sin(ang) * 0.93,
                     sm.U[2] * Math.cos(ang) * 1.05 + sm.V[2] * Math.sin(ang) * 0.93];
       const tx = (rng() - 0.5) * 3.2;
       const c = [sm.pos[0] + dirv[0] * off + sm.T[0] * tx, Math.max(heightAt(sm.pos[0], sm.pos[2]) + rb * 0.25, sm.pos[1] + dirv[1] * off), sm.pos[2] + dirv[2] * off + sm.T[2] * tx];
-      const sc = [0.9 + rng() * 0.22, 0.74 + rng() * 0.28, 0.9 + rng() * 0.22];
-      addBlob(mb, c, rb, [0.25, 0.28, 0.32], P(0, 0.3, 0.1), rng() * 90 + 3, {
-        segsU: 14, segsV: 9, scale: sc, rough: 0.3, freq: 1.25 + rng() * 0.5,
-        colorFn: (d, n1) => {
-          let col = cmix([0.11, 0.14, 0.19], [0.30, 0.34, 0.38], clamp(n1 * 1.25 - 0.1, 0, 1));
-          const moss = smoothstep(0.1, 0.9, d[1] * 0.5 + 0.5) * hash3(d[0] * 4 + bi, d[1] * 4, d[2] * 4);
-          return cmix(col, [0.2, 0.32, 0.29], moss * 0.45);
+      const sc = [0.9 + rng() * 0.24, 0.72 + rng() * 0.3, 0.9 + rng() * 0.24];
+      addBlob(mbOut, c, rb, [0.25, 0.28, 0.32], P(0, 0.3, 0.1), rng() * 90 + 3, {
+        segsU: 11, segsV: 8, scale: sc, rough: 0.46, freq: 1.7 + rng() * 0.55, normalJitter: 0.68,
+        colorFn: (d, n1, rrel) => {
+          let col = cmix([0.07, 0.09, 0.13], [0.3, 0.34, 0.38], clamp(n1 * 1.35 - 0.15, 0, 1));
+          const crev = smoothstep(0.55, 0.85, fbm3(d[0] * 3.1 + bi, d[1] * 3.1, d[2] * 3.1, 2));
+          col = cscale(col, 1.0 - crev * 0.35);
+          const moss = smoothstep(0.15, 0.95, d[1] * 0.5 + 0.5) * hash3(d[0] * 4 + bi, d[1] * 4, d[2] * 4);
+          return cmix(col, [0.2, 0.32, 0.29], moss * 0.42);
         },
       });
       CAVE.boulders.push({ c, r: rb * 1.05 });
+    }
+  }
+  // Mid-layer filler boulders plug gaps between the big outer boulders so no unlit interior shows through
+  for (const bi of boulderStarts) {
+    if (bi <= 11) continue;
+    const sm = CAVE.samples[Math.min(N - 2, bi)];
+    const big = sm.r > 6.5;
+    for (let k = 0; k < 5; k++) {
+      const ang = (-55 + (k + 0.25 + rng() * 0.5) / 5 * 290) * PI / 180;
+      const rb = (big ? 2.0 : 1.25) + rng() * (big ? 0.9 : 0.6);
+      const off = sm.r * 1.06 + rb * 1.74;
+      const dirv = [sm.U[0] * Math.cos(ang) * 1.05 + sm.V[0] * Math.sin(ang) * 0.93,
+                    sm.U[1] * Math.cos(ang) * 1.05 + sm.V[1] * Math.sin(ang) * 0.93,
+                    sm.U[2] * Math.cos(ang) * 1.05 + sm.V[2] * Math.sin(ang) * 0.93];
+      const tx = (rng() - 0.5) * 2.2;
+      const cc = [sm.pos[0] + dirv[0] * off + sm.T[0] * tx, Math.max(heightAt(sm.pos[0], sm.pos[2]) + rb * 0.2, sm.pos[1] + dirv[1] * off), sm.pos[2] + dirv[2] * off + sm.T[2] * tx];
+      addBlob(mbOut, cc, rb, [0.2, 0.24, 0.28], P(0, 0.3, 0.1), rng() * 90 + 7, {
+        segsU: 10, segsV: 7, scale: [1.15, 0.95, 1.1], rough: 0.36, freq: 1.7 + rng() * 0.5, normalJitter: 0.52,
+        colorFn: (d, n1) => {
+          let col = cmix([0.09, 0.115, 0.16], [0.3, 0.34, 0.38], clamp(n1 * 1.3 - 0.12, 0, 1));
+          return cmix(col, [0.2, 0.31, 0.29], smoothstep(0.2, 0.95, d[1] * 0.5 + 0.5) * 0.35);
+        },
+      });
+    }
+  }
+
+  // Jagged rim teeth and stalactites so the mouth is not a perfect culvert arch
+  {
+    const teeth = [
+      [0.098, 60, 1.25, 1.25, 1.35], [0.118, 93, 1.4, 1.35, 1.3], [0.126, 126, 1.35, 1.25, 1.4],
+      [0.101, 20, 1.2, 1.2, 1.25], [0.107, 160, 1.3, 1.2, 1.3], [0.137, 72, 0.95, 1.1, 1.25],
+      [0.104, -28, 1.05, 1.05, 1.15], [0.106, 208, 1.05, 1.05, 1.15], [0.114, 40, 1.0, 1.1, 1.1],
+      [0.116, 140, 1.0, 1.1, 1.1], [0.123, 8, 0.9, 1.05, 1.05], [0.123, 172, 0.9, 1.05, 1.05],
+    ];
+    for (const [f, angDeg, rb, scX, scY] of teeth) {
+      const fr = caveFrameAt(f);
+      const ang = angDeg * PI / 180;
+      const rr = caveRadius(fr, ang);
+      const p = caveWallOffset(fr, ang, rr * 1.12);
+      const c = [p[0] + fr.T[0] * (rng() - 0.5) * 1.0, p[1], p[2] + fr.T[2] * (rng() - 0.5) * 1.0];
+      addBlob(mbOut, c, rb, [0.14, 0.17, 0.21], P(0, 0.2, 0.12), rng() * 80 + 5, {
+        segsU: 11, segsV: 8, scale: [scX, scY, 0.95], rough: 0.4, freq: 2.1 + rng() * 0.4, normalJitter: 0.62,
+        colorFn: (d, n1) => cmix(cmix([0.07, 0.09, 0.13], [0.27, 0.3, 0.34], clamp(n1 * 1.3 - 0.12, 0, 1)), [0.18, 0.28, 0.27], smoothstep(0.25, 0.95, d[1] * 0.5 + 0.5) * 0.38),
+      });
+    }
+    for (const [f, angDeg, len] of [[0.128, 78, 1.45], [0.138, 107, 1.7], [0.12, 96, 1.2]]) {
+      const fr = caveFrameAt(f);
+      const ang = angDeg * PI / 180;
+      const p = caveWallOffset(fr, ang, caveRadius(fr, ang) * 1.0);
+      const tip = [p[0] + 0.12, p[1] - len, p[2] - 0.08];
+      addCylinder(mbOut, p, tip, 0.5, 0.035, 7, [0.09, 0.12, 0.16], P(0, 0.15, 0.15), { colorB: [0.18, 0.22, 0.26] });
     }
   }
   // scattered skirt rocks around the mouth and massif
@@ -3476,35 +3786,41 @@ function buildCave(gl) {
     const a = rng() * TAU;
     const dist = fr.r + 7 + rng() * 8;
     const x = fr.pos[0] + Math.cos(a) * dist, z = fr.pos[2] + Math.sin(a) * dist * 0.95;
+    // keep the approach apron in front of the mouth open so no stray boulder blocks the threshold
+    if (x > 4 && x < 31 && z > -10 && z < 12) continue;
     const rr = 1.2 + rng() * 2.4;
     const y = heightAt(x, z);
     const nearC = nearestCaveSample([x, y + rr * 0.25, z]);
     if (nearC && nearC.radialDist < nearC.sample.r * 1.12 + rr * 0.55) continue;
-    addBlob(mb, [x, y + rr * 0.25, z], rr, [0.25, 0.28, 0.32], P(0, 0.45, 0.08), rng() * 70, {
+    addBlob(mbOut, [x, y + rr * 0.25, z], rr, [0.25, 0.28, 0.32], P(0, 0.45, 0.08), rng() * 70, {
       segsU: 11, segsV: 7, scale: [1.1, 0.7, 1.0], rough: 0.36, freq: 1.7, colorFn: rockColorFn(rng() * 30),
     });
   }
 
   // ---- Living light ---------------------------------------------------------
+  // Rim colonies framing the threshold from outside so the dark mouth reads as a living arch
+  const rimClusters = [[-0.86, FLUO.cyan, 4, true], [-2.28, FLUO.magenta, 4, true], [1.03, FLUO.violet, 3, false], [2.11, FLUO.cyan, 3, false], [-0.25, FLUO.lime, 3, false], [-2.9, FLUO.violet, 3, false]];
+  for (const [ang, col, cnt, big] of rimClusters) addMushroomCluster(mb, caveFrameAt(0.09), ang, col, rng, cnt, big);
+
   // Welcome clusters at the entrance, then along the tunnel and chamber
   addMushroomCluster(mb, caveFrameAt(0.105), -PI / 2 + 0.62, FLUO.cyan, rng, 5, true);
   addMushroomCluster(mb, caveFrameAt(0.12), -PI / 2 - 0.68, FLUO.magenta, rng, 4, false);
   addMushroomCluster(mb, caveFrameAt(0.15), -PI / 2 + 0.45, FLUO.cyan, rng, 3, false);
-  CAVE.lights.push({ pos: caveWallOffset(caveFrameAt(0.11), -PI / 2 + 0.6, 3.6), r: 13, color: FLUO.cyan, intensity: 0.5, phase: 0.4 });
+  CAVE.lights.push({ pos: caveWallOffset(caveFrameAt(0.11), -PI / 2 + 0.6, 3.6), r: 13, color: FLUO.cyan, intensity: 0.44, phase: 0.4 });
 
   const tunnelMush = [
     [0.23, +0.7, FLUO.lime, 4, false], [0.30, -0.62, FLUO.cyan, 4, true], [0.36, +0.82, FLUO.violet, 3, false],
     [0.42, -0.55, FLUO.magenta, 4, true], [0.48, +0.58, FLUO.amber, 3, false], [0.54, -0.75, FLUO.cyan, 4, false],
-    [0.60, +0.52, FLUO.lime, 4, true], [0.66, -0.5, FLUO.magenta, 4, true], [0.71, +0.75, FLUO.cyan, 5, true],
+    [0.60, +0.52, FLUO.lime, 4, true], [0.66, -0.55, FLUO.magenta, 3, false], [0.71, +0.8, FLUO.cyan, 4, false],
   ];
   const mushColors = [FLUO.lime, FLUO.cyan, FLUO.violet, FLUO.magenta, FLUO.amber, FLUO.cyan, FLUO.lime, FLUO.magenta, FLUO.cyan];
   tunnelMush.forEach(([f, off, col, cnt, big], i) => {
     const fr = caveFrameAt(f);
     const wand = -PI / 2 + off;
     addMushroomCluster(mb, fr, wand, col, rng, cnt, big);
-    if ([0, 2, 5, 7, 8].includes(i)) {
+    if ([0, 5, 7, 8].includes(i)) {
       const lp = caveWallOffset(fr, wand, fr.r * 0.55);
-      CAVE.lights.push({ pos: [lp[0], lp[1] + 0.6, lp[2]], r: i > 5 ? 14 : 11, color: col, intensity: 0.46 + (i > 5 ? 0.2 : 0), phase: i * 1.7 });
+      CAVE.lights.push({ pos: [lp[0], lp[1] + 0.6, lp[2]], r: i > 5 ? 14 : 11, color: col, intensity: 0.4 + (i > 5 ? 0.16 : 0), phase: i * 1.7 });
     }
   });
 
@@ -3556,7 +3872,7 @@ function buildCave(gl) {
 
   // Big mushrooms framing the chamber
   const bigMush = [
-    [0.745, -PI / 2 + 0.55, FLUO.cyan, 6, true], [0.775, -PI / 2 - 0.6, FLUO.magenta, 5, true],
+    [0.745, -PI / 2 + 0.55, FLUO.cyan, 4, false], [0.775, -PI / 2 - 0.62, FLUO.magenta, 4, false],
     [0.83, PI / 2 + 0.65, FLUO.violet, 4, false], [0.90, -PI / 2 + 0.7, FLUO.lime, 5, true],
     [0.95, -PI / 2 - 0.55, FLUO.cyan, 5, true], [0.99, PI / 2 - 0.6, FLUO.magenta, 4, false],
   ];
@@ -3564,8 +3880,8 @@ function buildCave(gl) {
 
   // Chamber lights
   const chamberLights = [
-    [0.76, -PI / 2 + 0.55, FLUO.cyan, 15, 0.8, 0.3], [0.775, -PI / 2 - 0.6, FLUO.magenta, 15, 0.72, 1.2],
-    [0.93, -PI / 2 + 0.55, FLUO.lime, 14, 0.58, 2.9], [0.80, -PI / 2 - 0.9, FLUO.violet, 14, 0.55, 3.6],
+    [0.76, -PI / 2 + 0.55, FLUO.cyan, 15, 0.66, 0.3], [0.775, -PI / 2 - 0.6, FLUO.magenta, 15, 0.58, 1.2],
+    [0.93, -PI / 2 + 0.55, FLUO.lime, 14, 0.46, 2.9], [0.80, -PI / 2 - 0.9, FLUO.violet, 14, 0.44, 3.6],
   ];
   chamberLights.forEach(([f, ang, col, r, inten, ph]) => {
     const fr = caveFrameAt(f);
@@ -3573,23 +3889,39 @@ function buildCave(gl) {
     CAVE.lights.push({ pos: lp, r, color: col, intensity: inten, phase: ph });
   });
   // aura washing the back wall and pool
-  CAVE.lights.push({ pos: [35.8, 6.6, -38.4], r: 19, color: [0.28, 0.78, 0.96], intensity: 0.95, phase: 4.1 });
+  CAVE.lights.push({ pos: [35.8, 6.6, -38.4], r: 18, color: [0.28, 0.78, 0.96], intensity: 0.8, phase: 4.1 });
+  // cool fill on the chamber's right-hand wall (replaces one mid-tunnel lamp)
+  CAVE.lights.push({ pos: [40.0, 6.0, -37.0], r: 13, color: [0.4, 0.5, 0.96], intensity: 0.75, phase: 5.3 });
 
   // Bioluminescent garden on the chamber's back wall
   addHeartTree(mb, rng);
   addBackWallGarden(mb, rng);
-  addGlow([35.8, 5.4, -40.1], 11.0, [0.14, 0.5, 0.74], 0.14, 1.1);
-  addGlow([35.8, 8.4, -40.1], 8.0, [0.46, 0.24, 0.78], 0.09, 2.4);
+  addGlow([35.8, 5.4, -40.1], 11.0, [0.14, 0.5, 0.74], 0.11, 1.1);
+  addGlow([35.8, 8.4, -40.1], 8.0, [0.46, 0.24, 0.78], 0.07, 2.4);
+  // soft bioluminescent mist: lifts the black walls just enough to show depth behind each colony
+  addGlow([22.6, 6.1, -14.2], 7.5, [0.13, 0.22, 0.44], 0.11, 0.9);
+  addGlow([25.6, 5.2, -18.2], 7.5, [0.28, 0.16, 0.46], 0.09, 2.2);
+  addGlow([31.4, 8.2, -24.0], 8.5, [0.10, 0.22, 0.42], 0.075, 0.3);
+  addGlow([26.4, 6.8, -15.8], 7.0, [0.12, 0.2, 0.36], 0.06, 1.5);
+  addGlow([30.8, 8.6, -29.6], 9.5, [0.24, 0.15, 0.46], 0.075, 1.7);
+  addGlow([33.6, 7.4, -33.4], 11.0, [0.08, 0.26, 0.4], 0.08, 2.6);
+  addGlow([38.2, 9.6, -36.2], 10.0, [0.28, 0.15, 0.44], 0.07, 3.3);
+  addGlow([31.0, 7.2, -37.6], 10.0, [0.08, 0.25, 0.36], 0.07, 4.0);
+  addGlow([35.8, 10.6, -33.0], 9.0, [0.1, 0.22, 0.42], 0.06, 4.7);
 
   // Glowing vent pool near the back of the chamber
   const poolFrame = caveFrameAt(0.905);
   const poolX = poolFrame.pos[0], poolZ = poolFrame.pos[2] - 0.5;
   const poolY = Math.max(heightAt(poolX, poolZ), heightAt(poolFrame.pos[0], poolFrame.pos[2])) + 0.07;
   CAVE.pool = [poolX, poolY, poolZ];
-  addDisc(mb, [poolX, poolY, poolZ], 2.6, 22, [0.025, 0.25, 0.33], P(0.3, 0, 0.15));
-  addDisc(mb, [poolX, poolY + 0.025, poolZ], 1.6, 18, [0.05, 0.52, 0.58], P(0.55, 0, 0.15));
-  addGlow([poolX, poolY + 0.45, poolZ], 4.6, [0.1, 0.7, 0.8], 0.16, 0.5);
-  addGlow([poolX, poolY + 0.25, poolZ], 2.0, [0.35, 0.9, 0.85], 0.2, 1.9);
+  addDisc(mb, [poolX, poolY, poolZ], 2.6, 22, [0.012, 0.11, 0.19], P(0.18, 0, 0.2));
+  addDisc(mb, [poolX + 0.07, poolY + 0.012, poolZ - 0.05], 2.06, 20, [0.02, 0.2, 0.29], P(0.27, 0, 0.2));
+  addDisc(mb, [poolX - 0.06, poolY + 0.024, poolZ + 0.04], 1.48, 18, [0.03, 0.3, 0.39], P(0.36, 0, 0.2));
+  addDisc(mb, [poolX + 0.04, poolY + 0.036, poolZ - 0.02], 0.88, 14, [0.055, 0.42, 0.5], P(0.46, 0, 0.2));
+  addDisc(mb, [poolX - 0.35, poolY + 0.05, poolZ - 0.4], 0.34, 12, [0.2, 0.72, 0.78], P(0.62, 0, 0.3));
+  addGlow([poolX - 0.35, poolY + 0.2, poolZ - 0.4], 1.1, [0.45, 0.95, 0.95], 0.22, 0.7);
+  addGlow([poolX, poolY + 0.45, poolZ], 4.2, [0.08, 0.62, 0.74], 0.13, 0.5);
+  addGlow([poolX, poolY + 0.25, poolZ], 1.8, [0.3, 0.82, 0.8], 0.16, 1.9);
   for (let k = 0; k < 9; k++) {
     const a = (k / 9) * TAU + rng() * 0.4;
     const rr = 2.8 + rng() * 0.4;
@@ -3603,7 +3935,8 @@ function buildCave(gl) {
   }
 
   CAVE.mesh = mb.build(gl);
-  return CAVE.mesh;
+  CAVE.meshExterior = mbOut.build(gl);
+  return { interior: CAVE.mesh, exterior: CAVE.meshExterior };
 }
 
 // ---- 80-atmosphere.js ----
@@ -3614,11 +3947,11 @@ const SUN_DIR = vnorm([-0.36, 0.84, 0.40]);
 const SUN_COLOR = [0.95, 0.90, 0.80];
 const AMB_TOP_OUT = [0.14, 0.29, 0.32];
 const AMB_BOT_OUT = [0.035, 0.095, 0.125];
-const FOG_OUT_DEEP = [0.07, 0.27, 0.32];
-const FOG_OUT_HIGH = [0.10, 0.35, 0.39];
-const FOG_CAVE = [0.006, 0.013, 0.024];
-const AMB_TOP_CAVE = [0.03, 0.05, 0.075];
-const AMB_BOT_CAVE = [0.013, 0.02, 0.032];
+const FOG_OUT_DEEP = [0.082, 0.295, 0.35];
+const FOG_OUT_HIGH = [0.105, 0.36, 0.41];
+const FOG_CAVE = [0.006, 0.014, 0.028];
+const AMB_TOP_CAVE = [0.036, 0.058, 0.09];
+const AMB_BOT_CAVE = [0.012, 0.019, 0.03];
 
 const ATMO = {
   quads: null,
@@ -4155,7 +4488,7 @@ function collideDiver(dt) {
   let engaged = false;
   if (ns && ns.sample.depth > 0.15 && ns.radialDist < ns.sample.r * 0.86) {
     engaged = true;
-    const lim = ns.sample.r * 0.68;
+    const lim = ns.sample.r * 0.62;
     if (ns.radialDist > lim) {
       const s = lim / (ns.radialDist || 1e-5);
       const nx = ns.rx * s, ny = ns.ry * s, nz = ns.rz * s;
@@ -4597,7 +4930,7 @@ function updateHud(dt, time, cave) {
   // Zone label
   let zone = 'Open Water';
   const dc = caveDarkness(cam);
-  if (dc > 0.12 || (cam[0] > 21 && cam[2] < -11 && cam[1] < 12)) zone = 'Luminous Grotto';
+  if (dc > 0.12 || (cam[0] > 21 && cam[2] < -11 && cam[1] < 12) || cavePathDist2D(cam[0], cam[2]) < 15.5) zone = 'Luminous Grotto';
   else if (Math.hypot(cam[0] + 38, cam[2] - 8) < 22) zone = 'Kelp Cathedral';
   else if (Math.hypot(cam[0], cam[2] + 10) < 21) zone = 'The Meridian';
   if (zone !== HUD.lastZone) { e.zone.textContent = zone; HUD.lastZone = zone; }
@@ -4649,7 +4982,7 @@ function updateHud(dt, time, cave) {
     // compass marker
     const bearing = Math.atan2(dx, -dz);
     const rel = wrapAngle(bearing - heading);
-    const relClamped = clamp(rel, -span * 0.94, span * 0.94);
+    const relClamped = clamp(rel, -span * 0.8, span * 0.8);
     const compPct = 50 + (relClamped / span) * 50;
     poi.comp.style.left = compPct.toFixed(2) + '%';
     poi.comp.style.display = poi.found ? 'none' : 'flex';
@@ -4684,7 +5017,7 @@ function updateHud(dt, time, cave) {
       sx = (ndcX * 0.5 + 0.5) * W;
       sy = (0.5 - ndcY * 0.5) * H;
     }
-    poi.markerLabel.textContent = `${poi.name} ? ${Math.max(0, Math.round(dist))} m`;
+    poi.markerLabel.innerHTML = `${poi.name}<span class="marker-arrow"></span>${Math.max(0, Math.round(dist))} m`;
     markerItems.push({ poi, sx, sy, offscreen });
   }
 
@@ -4705,7 +5038,7 @@ function updateHud(dt, time, cave) {
     const inList = uiLeftBlock && it.sx < 292 && it.sy > H * 0.34 && it.sy < H * 0.68;
     const nearReticle = !it.offscreen && Math.hypot(it.sx - W / 2, it.sy - H / 2) < 110;
     const inTopUi = it.sy < 150 && it.sx > W * 0.22 && it.sx < W * 0.78;
-    it.hidden = nearReticle || inList || inTopUi;
+    it.hidden = nearReticle || inList || inTopUi || W < 700 || !it.offscreen;
     it.poi.marker.style.display = it.hidden ? 'none' : 'flex';
     it.poi.marker.classList.toggle('is-offscreen', it.offscreen);
     it.poi.marker.classList.toggle('is-near', false);
@@ -4715,6 +5048,8 @@ function updateHud(dt, time, cave) {
   const visibleMarkers = markerItems.filter((it) => !it.hidden).sort((a, b) => a.sy - b.sy);
   for (let i = 0; i < visibleMarkers.length; i++) {
     const a = visibleMarkers[i];
+    // On-screen waypoints show only a diamond; labels are reserved for edge markers.
+    if (!a.offscreen) a.poi.marker.classList.add('is-tight');
     for (let j = 0; j < i; j++) {
       const b = visibleMarkers[j];
       if (Math.abs(a.sx - b.sx) < 200 && Math.abs(a.sy - b.sy) < 26) { a.poi.marker.classList.add('is-tight'); break; }
@@ -4730,6 +5065,10 @@ function updateHud(dt, time, cave) {
     const show = DIVE.started && !DIVE.isTouch && !input.pointerLocked && !DIVE.debug && !DIVE.lockHintDismissed;
     e.lockHint.classList.toggle('show', show);
   }
+  const th = document.getElementById('touch-hint');
+  if (th) th.classList.toggle('is-faded', DIVE.hintAlpha < 0.03);
+  const ret = document.querySelector('.reticle');
+  if (ret) ret.style.display = DIVE.debug ? 'none' : '';
 }
 
 let projMatrixCached = null;
@@ -4783,6 +5122,7 @@ function setupControls() {
 
 function startDive(debug) {
   if (DIVE.started) return;
+  resetPlayer();
   DIVE.started = true;
   DIVE.time = 0;
   APP.startedAt = DIVE.time;
@@ -4823,14 +5163,15 @@ function computeEnv() {
   const env = {
     dark,
     fog: vlerp(fogOut, FOG_CAVE, dark),
+    skyColor: vlerp(vscale(fogOut, 1.38), FOG_CAVE, dark),
     fogDensity: lerp(0.0172, 0.055, dark),
     ambTop: vlerp(AMB_TOP_OUT, AMB_TOP_CAVE, dark),
     ambBot: vlerp(AMB_BOT_OUT, AMB_BOT_CAVE, dark),
     sunFade: 1 - dark,
-    bloom: lerp(0.46, 0.58, dark),
-    exposure: lerp(1.0, 1.05, dark),
+    bloom: lerp(0.42, 0.44, dark),
+    exposure: lerp(1.0, 0.98, dark),
     snowAlpha: lerp(1.0, 0.38, dark),
-    lampPower: lerp(1.25, 1.6, dark),
+    lampPower: lerp(1.2, 1.25, dark),
   };
   if (APP.envOverride) Object.assign(env, APP.envOverride);
   return env;
@@ -4859,7 +5200,7 @@ function setLightingUniforms(prog, proj, view, time, env) {
   prog.v3('uSunDir', SUN_DIR).v3('uSunColor', SUN_COLOR);
   prog.v3('uAmbTop', env.ambTop).v3('uAmbBot', env.ambBot);
   prog.v3('uFogColor', env.fog).f('uFogDensity', env.fogDensity).f('uSunFade', env.sunFade);
-  prog.v3('uLampColor', [1.0, 0.92, 0.78]).f('uLampRange', 46).f('uLampPower', env.lampPower);
+  prog.v3('uLampColor', [1.0, 0.92, 0.78]).f('uLampRange', 40).f('uLampPower', env.lampPower);
   prog.v4('uLightPos', APP.lightPos).v4('uLightCol', APP.lightCol);
 }
 
@@ -4872,11 +5213,12 @@ function updateSim(dt, time) {
     if (boosting && !player.wasBoosting) audioBoost();
     if (player.movedDist > 1.6) DIVE.lockHintDismissed = true;
   } else {
-    // idle breathing camera for the title screen
+    // idle breathing camera for the title screen (portrait phones tilt down to keep the shark clear of the wordmark)
     computeBasis();
+    const portrait = window.innerWidth / Math.max(1, window.innerHeight) < 0.82;
     player.eye = [player.pos[0], player.pos[1] + Math.sin(time * 0.6) * 0.12, player.pos[2]];
     player.yaw = SPAWN.yaw + Math.sin(time * 0.17) * 0.025;
-    player.pitch = SPAWN.pitch + Math.sin(time * 0.23 + 1) * 0.012;
+    player.pitch = SPAWN.pitch + (portrait ? -0.335 : 0) + Math.sin(time * 0.23 + 1) * 0.012;
   }
   player.wasBoosting = boosting;
 
@@ -4902,7 +5244,8 @@ function render(dt) {
   const aspect = canvas.width / canvas.height;
   const cam = player.eye;
   computeBasis();
-  const proj = m4perspective(68 * PI / 180, aspect, 0.12, 230);
+  const fovY = DIVE.debugFov || (aspect < 1.0 ? Math.min(1.72, 2 * Math.atan(Math.tan(48 * PI / 180) / Math.max(aspect, 0.42))) : 68 * PI / 180);
+  const proj = m4perspective(fovY, aspect, 0.12, 230);
   const view = viewMatrix();
   projMatrixCached = proj; viewMatrixCached = view;
   const time = DIVE.time;
@@ -4910,26 +5253,30 @@ function render(dt) {
   APP.env = env;
   updateLightUniforms(time);
 
-  beginScene(gl, env.fog);
+  beginScene(gl, env.skyColor || env.fog);
 
   // --- Opaque world ---
   setLightingUniforms(p.world.use(), proj, view, time, env);
-  for (const m of APP.worldMeshes) {
-    gl.bindVertexArray(m.vao);
-    gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
+  for (const wm of APP.worldMeshes) {
+    p.world.f('uCaveZone', wm.zone);
+    gl.bindVertexArray(wm.mesh.vao);
+    gl.drawElements(gl.TRIANGLES, wm.mesh.count, gl.UNSIGNED_INT, 0);
   }
   gl.bindVertexArray(null);
 
   // --- Fish ---
   setLightingUniforms(p.fish.use(), proj, view, time, env);
+  p.fish.f('uCaveZone', 1);
   drawFish(gl, p.fish, proj, view, time);
 
   // --- Kelp ---
   setLightingUniforms(p.kelp.use(), proj, view, time, env);
+  p.kelp.f('uCaveZone', 1);
   drawKelp(gl, p.kelp, proj, view, time);
 
   // --- Shark ---
   setLightingUniforms(p.shark.use(), proj, view, time, env);
+  p.shark.f('uCaveZone', 1);
   drawShark(gl, p.shark, proj, view, time);
 
   // --- Water surface seen from below ---
@@ -5020,7 +5367,8 @@ function debugSetView(name, opts = {}) {
   if (name === 'spawn' || name === 'title') {
     pose = { eye: SPAWN.pos.slice(), yaw: SPAWN.yaw, pitch: SPAWN.pitch };
   } else if (name === 'wreck') {
-    pose = poseLookingAt([-20.0, 8.2, -14.5], [0.0, 5.2, -10.0]);
+    pose = poseLookingAt([-32.0, 12.5, -30.0], [-4.0, 7.2, -11.5]);
+    DIVE.debugFov = 74 * PI / 180;
   } else if (name === 'wreckclose') {
     pose = poseLookingAt([7.2, 4.0, -1.5], [-1.0, 4.6, -11.0]);
   } else if (name === 'fish') {
@@ -5037,30 +5385,30 @@ function debugSetView(name, opts = {}) {
     let best = 1e9, bestI = 0;
     for (let i = 0; i < sh.path.pos.length; i++) {
       const q = sh.path.pos[i];
-      const d = Math.hypot(q[0] + 6.5, q[1] - 9.3, q[2] - 13.3);
+      const d = Math.hypot(q[0] - 3.2, q[1] - 6.2, q[2] - 13.4);
       if (d < best) { best = d; bestI = i; }
     }
     sh.s = sh.path.cum[bestI];
     updateSharkTransform(0, 0);
     const f = sh.fwd, right = vnorm(vcross(f, [0, 1, 0]));
-    const eye = [sh.pos[0] + right[0] * 3.8 + f[0] * 2.4, sh.pos[1] + 1.0, sh.pos[2] + right[2] * 3.8 + f[2] * 2.4];
-    const target = [sh.pos[0] + f[0] * 0.15, sh.pos[1] - 0.1, sh.pos[2] + f[2] * 0.15];
+    const eye = [sh.pos[0] - right[0] * 4.2 + f[0] * 1.5, sh.pos[1] + 1.18, sh.pos[2] - right[2] * 4.2 + f[2] * 1.5];
+    const target = [sh.pos[0] + f[0] * 0.2, sh.pos[1] + 0.08, sh.pos[2] + f[2] * 0.2];
     pose = poseLookingAt(eye, target);
   } else if (name === 'kelp') {
-    pose = poseLookingAt([-41.9, 5.5, 25.0], [-40.2, 8.2, 8.0]);
+    pose = poseLookingAt([kelpLaneX(27.0), 6.9, 27.0], [kelpLaneX(10.5), 8.2, 10.5]);
   } else if (name === 'kelpwide') {
     pose = poseLookingAt([-22.0, 9.5, 24.0], [-39.0, 6.0, 7.0]);
   } else if (name === 'cavemouth') {
-    pose = poseLookingAt([11.8, 6.6, 2.4], [20.4, 5.0, -12.4]);
+    pose = poseLookingAt([10.2, 7.2, 7.8], [21.3, 5.3, -11.9]);
   } else if (name === 'cave') {
-    pose = poseLookingAt([28.8, 5.25, -23.4], [35.5, 4.6, -37.5]);
+    pose = poseLookingAt([33.0, 5.8, -31.9], [35.8, 4.5, -39.1]);
   } else if (name === 'cavepool') {
     const pool = CAVE.pool;
-    pose = poseLookingAt([33.2, 5.0, -31.0], [pool[0], pool[1] + 1.5, pool[2] - 0.5]);
+    pose = poseLookingAt([34.3, 5.2, -32.1], [35.45, 4.25, -39.2]);
   } else if (name === 'overview') {
-    pose = poseLookingAt([17.0, 15.5, 27.0], [-10.0, 4.0, -8.0]);
+    pose = poseLookingAt([-12.0, 15.5, 28.0], [0.0, 5.0, -9.0]);
   } else if (name === 'surface') {
-    pose = poseLookingAt([2.0, 10.0, 16.0], [-2.0, 21.0, 4.0]);
+    pose = poseLookingAt([kelpLaneX(25.3), 4.8, 25.3], [kelpLaneX(12.0), 18.0, 12.0]);
   }
   if (opts.eye) pose.eye = opts.eye.slice();
   if (opts.target) pose = poseLookingAt(pose.eye, opts.target);
@@ -5070,6 +5418,8 @@ function debugSetView(name, opts = {}) {
   player.eye = pose.eye.slice();
   computeBasis();
   DIVE.hintAlpha = 0;
+  const viewFov = { wreck: 74, cavemouth: 74, cave: 76, cavepool: 78, 'cave-discovery': 78 }[name] || 0;
+  DIVE.debugFov = (opts.fov || viewFov) * PI / 180;
   if (opts.markFound) {
     for (const id of opts.markFound) {
       const poi = HUD.pois.find((p) => p.id === id);
@@ -5109,7 +5459,7 @@ function debugState() {
     pois: HUD.pois.map((p) => ({ id: p.id, found: p.found })),
     centroid: school.centroid.slice(),
     shark: { pos: SHARK.pos.slice(), fwd: SHARK.fwd.slice(), s: SHARK.s },
-    worldTris: APP.worldMeshes.reduce((a, m) => a + (m.tris || 0), 0),
+    worldTris: APP.worldMeshes.reduce((a, m) => a + ((m.mesh && m.mesh.tris) || 0), 0),
     worldMeshes: APP.worldMeshes.length,
     drawCalls: 9 + ATMO.rayCount * 0 + 1 + 1 + 1 + 1 + 1 + 1 + 4,
     lightCount: APP.lights.length,
@@ -5165,7 +5515,7 @@ function debugCollisionCheck() {
     const p = [sm.pos[0] - sm.U[0] * sm.r * 0.84, sm.pos[1], sm.pos[2] - sm.U[2] * sm.r * 0.84];
     setPlayerPose(p, 0, 0); collideDiver(0.05);
     const ns = nearestCaveSample(player.pos);
-    tests.push({ name: 'cave-corridor', pass: ns.radialDist <= ns.sample.r * 0.68 + 0.03, detail: (ns.radialDist / ns.sample.r).toFixed(2) + 'R' });
+    tests.push({ name: 'cave-corridor', pass: ns.radialDist <= ns.sample.r * 0.62 + 0.03, detail: (ns.radialDist / ns.sample.r).toFixed(2) + 'R' });
   }
   // ship hull: approach from open water and try to push into the hull
   {
@@ -5230,7 +5580,10 @@ function boot() {
     const decor = buildDecor(gl);
     const ship = buildShip(gl);
     const cave = buildCave(gl);
-    APP.worldMeshes = [terrain, decor, ship, cave];
+    APP.worldMeshes = [
+      { mesh: terrain, zone: 0 }, { mesh: decor, zone: 0 }, { mesh: ship, zone: 0 },
+      { mesh: cave.interior, zone: 1 }, { mesh: cave.exterior, zone: 0 },
+    ];
     initAtmosphere(gl);
     initFish(gl);
     initKelp(gl);

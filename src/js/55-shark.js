@@ -15,8 +15,8 @@ const SHARK = {
 };
 
 const SHARK_WAYPOINTS = [
-  [2.0, 9.4, 12.0],
-  [-14.0, 9.2, 15.0],
+  [2.0, 6.2, 13.6],
+  [-14.0, 8.4, 15.0],
   [-27.0, 8.6, 20.0],
   [-39.0, 8.2, 16.0],
   [-45.0, 7.2, 4.0],
@@ -42,6 +42,7 @@ const SHARK_WAYPOINTS = [
   [22.0, 4.5, -13.0],
   [19.0, 5.3, -7.8],
   [14.5, 7.4, 0.5],
+  [8.5, 6.9, 10.8],
 ];
 
 function makeClosedPath(points, subdiv = 24) {
@@ -88,19 +89,20 @@ function initShark(gl) {
   let best = 1e9, bestI = 0;
   for (let i = 0; i < SHARK.path.pos.length; i++) {
     const p = SHARK.path.pos[i];
-    const d = Math.hypot(p[0] - 5.5, p[1] - 9.0, p[2] - 9.4);
+    const d = Math.hypot(p[0] - 3.2, p[1] - 6.2, p[2] - 13.4);
     if (d < best) { best = d; bestI = i; }
   }
   SHARK.s = SHARK.path.cum[bestI];
   updateSharkTransform(0, 0);
 
   const mb = new MeshBuilder();
-  const top = [0.20, 0.27, 0.34], side = [0.36, 0.44, 0.50], belly = [0.86, 0.87, 0.83];
+  const top = [0.13, 0.19, 0.26], side = [0.33, 0.41, 0.47], belly = [0.9, 0.9, 0.86];
   const prm = P(0.0, 0.3, 0.42, 0.0);
   const stations = [
-    [2.3, 0.02], [2.15, 0.14], [1.9, 0.27], [1.55, 0.39], [1.1, 0.49], [0.55, 0.56],
-    [-0.1, 0.57], [-0.7, 0.49], [-1.25, 0.37], [-1.75, 0.24], [-2.15, 0.14], [-2.4, 0.085], [-2.62, 0.05],
+    [2.5, 0.015], [2.35, 0.11], [2.1, 0.21], [1.8, 0.31], [1.4, 0.41], [0.9, 0.48], [0.3, 0.5],
+    [-0.3, 0.46], [-0.9, 0.38], [-1.45, 0.27], [-1.95, 0.16], [-2.3, 0.095], [-2.55, 0.058], [-2.72, 0.038],
   ];
+  const YS = 1.02, ZS = 0.74;
   const radiusAt = (x) => {
     for (let i = 0; i < stations.length - 1; i++) {
       if (x <= stations[i][0] && x >= stations[i + 1][0]) {
@@ -108,27 +110,29 @@ function initShark(gl) {
         return lerp(stations[i][1], stations[i + 1][1], t);
       }
     }
-    return 0.1;
+    return 0.06;
   };
-  const segs = 12;
+  const segs = 14;
   const rings = [];
   for (const [x, r] of stations) {
     const ring = [];
     for (let j = 0; j <= segs; j++) {
       const a = (j / segs) * TAU;
       const cy = Math.cos(a), sz = Math.sin(a);
-      const y = cy * r * 1.12;
-      const z = sz * r * 0.86;
+      const y = cy * r * YS;
+      const z = sz * r * ZS;
       let col;
-      if (cy >= 0) col = cmix(side, top, smoothstep(0.1, 0.8, cy));
-      else col = cmix(side, belly, smoothstep(0.1, 0.8, -cy));
-      // lighter flank highlight and darker snout
-      col = cmix(col, [0.52, 0.6, 0.64], Math.exp(-Math.pow((cy + 0.05) * 4.0, 2)) * 0.22);
-      if (x > 1.6 && cy < 0.05) col = cmix(col, [0.10, 0.13, 0.17], smoothstep(1.6, 2.15, x) * smoothstep(0.05, 0.55, -cy) * 0.75);
-      if (x > 1.7) col = cmix(col, [0.14, 0.18, 0.22], smoothstep(1.7, 2.25, x) * 0.35);
-      const saddle = Math.exp(-Math.pow((x - 0.35) / 0.55, 2)) + 0.6 * Math.exp(-Math.pow((x + 1.15) / 0.45, 2));
-      if (cy > 0.25) col = cscale(col, 1.0 - 0.14 * saddle);
-      const n = vnorm([x > 1.2 ? 0.24 : 0, cy, sz * 0.72]);
+      if (cy >= 0) col = cmix(side, top, smoothstep(0.08, 0.72, cy));
+      else col = cmix(side, belly, smoothstep(0.06, 0.68, -cy));
+      // bright lateral sheen along the flank
+      col = cmix(col, [0.6, 0.68, 0.72], Math.exp(-Math.pow((cy + 0.02) * 4.2, 2)) * 0.3);
+      // dark snout top and mouth-underside shading
+      if (x > 1.55 && cy < 0.02) col = cmix(col, [0.08, 0.11, 0.15], smoothstep(1.55, 2.2, x) * smoothstep(0.02, 0.5, -cy) * 0.8);
+      if (x > 1.7) col = cmix(col, [0.1, 0.14, 0.19], smoothstep(1.7, 2.35, x) * 0.42);
+      // faint saddle markings
+      const saddle = Math.exp(-Math.pow((x - 0.4) / 0.55, 2)) + 0.65 * Math.exp(-Math.pow((x + 1.2) / 0.42, 2));
+      if (cy > 0.22) col = cscale(col, 1.0 - 0.16 * saddle);
+      const n = vnorm([x > 1.2 ? 0.25 : 0, cy, sz * 0.78]);
       ring.push(mb.addRaw([x, y, z], n, col, prm));
     }
     rings.push(ring);
@@ -138,50 +142,70 @@ function initShark(gl) {
   }
   // gill slits
   for (const sx of [-1, 1]) {
-    for (const gx of [1.5, 1.37, 1.24, 1.11, 0.98]) {
+    for (const gx of [1.52, 1.4, 1.28, 1.16, 1.04]) {
       const r = radiusAt(gx);
-      addBox(mb, [gx, -0.06, sx * (r * 0.84 + 0.004)], [0.012, 0.105, 0.012], [0.15, 0.21, 0.27], prm, [0, 0, sx * -0.16]);
+      addBox(mb, [gx, -0.055, sx * (r * ZS + 0.006)], [0.012, 0.1, 0.012], [0.13, 0.19, 0.25], prm, [0, 0, sx * -0.16]);
     }
   }
-  // eyes
+  // eyes with a dark socket
   for (const sx of [-1, 1]) {
-    addSphere(mb, [1.86, 0.115, sx * 0.235], 0.045, [0.015, 0.018, 0.022], P(0, 0, 0.8, 0), { segsU: 8, segsV: 6 });
+    const ez = radiusAt(1.8) * ZS * 0.9;
+    addSphere(mb, [1.8, 0.095, sx * ez], 0.05, [0.012, 0.015, 0.02], P(0, 0, 0.9, 0), { segsU: 8, segsV: 6 });
+    addSphere(mb, [1.78, 0.1, sx * (ez - 0.018)], 0.072, [0.08, 0.11, 0.14], prm, { segsU: 8, segsV: 6, scale: [0.7, 0.7, 0.35] });
   }
-  // dorsal fin (slightly thick)
-  const finDark = [0.19, 0.26, 0.33], finMid = [0.27, 0.35, 0.42];
-  for (const dz of [-0.035, 0.035]) {
-    const a = mb.addRaw([0.62, 0.5, dz], [0, 0.4, 1], finMid, prm);
-    const b = mb.addRaw([-0.32, 1.16, dz], [0, 0.4, 1], finDark, prm);
-    const c = mb.addRaw([-0.34, 0.5, dz], [0, 0.4, 1], finDark, prm);
-    mb.tri(a, b, c);
-  }
-  // second dorsal
+  // slightly open mouth: dark slit with a pale lower jaw edge
+  addBox(mb, [2.04, -0.165, 0], [0.29, 0.024, 0.155], [0.05, 0.065, 0.09], prm, [0, 0, 0.27]);
+  addBox(mb, [1.99, -0.21, 0], [0.2, 0.02, 0.115], [0.52, 0.56, 0.56], prm, [0, 0, 0.22]);
+  // dorsal fins (thin planes, slightly offset for body)
+  const finDark = [0.2, 0.27, 0.34], finMid = [0.3, 0.38, 0.44], finEdge = [0.44, 0.52, 0.57];
   for (const dz of [-0.03, 0.03]) {
-    const a = mb.addRaw([-1.15, 0.33, dz], [0, 0.4, 1], finMid, prm);
-    const b = mb.addRaw([-1.55, 0.62, dz], [0, 0.4, 1], finDark, prm);
-    const c = mb.addRaw([-1.62, 0.26, dz], [0, 0.4, 1], finDark, prm);
-    mb.tri(a, b, c);
+    const a1 = mb.addRaw([0.82, 0.4, dz], [0, 0.4, 1], finMid, prm);
+    const b1 = mb.addRaw([-0.34, 1.16, dz], [0, 0.4, 1], finDark, prm);
+    const c1 = mb.addRaw([-0.4, 0.5, dz], [0, 0.4, 1], finDark, prm);
+    const d1 = mb.addRaw([-0.6, 0.58, dz], [0, 0.4, 1], finEdge, prm);
+    mb.tri(a1, b1, c1);
+    mb.tri(c1, b1, d1);
   }
-  // tail fin (crescent)
-  const tA = mb.addRaw([-2.35, 0.15, 0], [0, 0.3, 1], finDark, prm);
-  const tB = mb.addRaw([-3.38, 1.02, 0], [0, 0.3, 1], finDark, prm);
-  const tC = mb.addRaw([-2.72, 0.06, 0], [0, 0.3, 1], finMid, prm);
-  const tD = mb.addRaw([-2.35, -0.12, 0], [0, 0.3, 1], finDark, prm);
-  const tE = mb.addRaw([-3.14, -0.82, 0], [0, 0.3, 1], finDark, prm);
-  mb.tri(tA, tB, tC); mb.tri(tD, tC, tE);
+  for (const dz of [-0.025, 0.025]) {
+    const a1 = mb.addRaw([-1.2, 0.3, dz], [0, 0.4, 1], finMid, prm);
+    const b1 = mb.addRaw([-1.62, 0.64, dz], [0, 0.4, 1], finDark, prm);
+    const c1 = mb.addRaw([-1.72, 0.24, dz], [0, 0.4, 1], finDark, prm);
+    mb.tri(a1, b1, c1);
+  }
+  // caudal fin: clear crescent with an upper and a lower lobe
+  // Caudal fin: lobes grow directly out of the tail stock so there is no gap at the joint.
+  for (const dz of [-0.022, 0.022]) {
+    const tRootTop = mb.addRaw([-2.56, 0.062, dz], [0, 0.3, 1], finMid, prm);
+    const tRootMid = mb.addRaw([-2.66, 0.0, dz], [0, 0.3, 1], finMid, prm);
+    const tRootBot = mb.addRaw([-2.56, -0.062, dz], [0, 0.3, 1], finMid, prm);
+    const tUpTip = mb.addRaw([-3.52, 1.02, dz], [0, 0.3, 1], finDark, prm);
+    const tLoMid = mb.addRaw([-3.08, 0.42, dz], [0, 0.3, 1], finEdge, prm);
+    const tNotch = mb.addRaw([-2.86, 0.02, dz], [0, 0.3, 1], finMid, prm);
+    const tLoMid2 = mb.addRaw([-3.0, -0.36, dz], [0, 0.3, 1], finEdge, prm);
+    const tLoTip = mb.addRaw([-3.26, -0.84, dz], [0, 0.3, 1], finDark, prm);
+    // upper and lower lobes, plus a small gusset filling the fork root
+    mb.tri(tRootTop, tUpTip, tNotch);
+    mb.tri(tRootTop, tNotch, tRootMid);
+    mb.tri(tRootMid, tNotch, tRootBot);
+    mb.tri(tNotch, tLoTip, tRootBot);
+    mb.tri(tNotch, tLoMid2, tLoTip);
+    mb.tri(tRootTop, tLoMid, tUpTip);
+  }
   // pectoral fins
   for (const s of [-1, 1]) {
-    const p0 = mb.addRaw([1.02, -0.16, s * 0.36], [0, 0.6, 0.6 * s], finMid, prm);
-    const p1 = mb.addRaw([0.15, -0.34, s * 0.36], [0, 0.6, 0.6 * s], finMid, prm);
-    const p2 = mb.addRaw([0.22, -0.5, s * 1.45], [0, 0.6, 0.6 * s], finDark, prm);
-    const p3 = mb.addRaw([0.55, -0.3, s * 1.2], [0, 0.6, 0.6 * s], finDark, prm);
+    const zr = radiusAt(0.95) * ZS * 0.82;
+    const p0 = mb.addRaw([1.08, -0.14, s * zr], [0, 0.6, 0.6 * s], finMid, prm);
+    const p1 = mb.addRaw([0.18, -0.32, s * zr], [0, 0.6, 0.6 * s], finMid, prm);
+    const p2 = mb.addRaw([0.2, -0.55, s * 1.62], [0, 0.6, 0.6 * s], finDark, prm);
+    const p3 = mb.addRaw([0.62, -0.28, s * 1.3], [0, 0.6, 0.6 * s], finDark, prm);
     mb.tri(p0, p3, p2); mb.tri(p0, p2, p1);
   }
   // pelvic fins
   for (const s of [-1, 1]) {
-    const p0 = mb.addRaw([-0.45, -0.44, s * 0.22], [0, 0.5, 0.5 * s], finMid, prm);
-    const p1 = mb.addRaw([-0.95, -0.44, s * 0.22], [0, 0.5, 0.5 * s], finMid, prm);
-    const p2 = mb.addRaw([-0.85, -0.7, s * 0.62], [0, 0.5, 0.5 * s], finDark, prm);
+    const zr = radiusAt(-0.7) * ZS * 0.82;
+    const p0 = mb.addRaw([-0.42, -0.38, s * zr], [0, 0.5, 0.5 * s], finMid, prm);
+    const p1 = mb.addRaw([-0.9, -0.36, s * zr], [0, 0.5, 0.5 * s], finMid, prm);
+    const p2 = mb.addRaw([-0.84, -0.56, s * 0.5], [0, 0.5, 0.5 * s], finDark, prm);
     mb.tri(p0, p2, p1);
   }
   SHARK.mesh = mb.build(gl);
@@ -221,7 +245,7 @@ function updateSharkTransform(time, dt) {
   const up = vnorm([upRef[0] - side[0] * bank, upRef[1] - side[1] * bank, upRef[2] - side[2] * bank]);
   SHARK.pos[0] = _sp[0]; SHARK.pos[1] = _sp[1]; SHARK.pos[2] = _sp[2];
   SHARK.fwd = fwd;
-  SHARK.model = m4basis(fwd, up, _sp);
+  SHARK.model = m4mul(m4basis(fwd, up, _sp), m4scale(0.74, 0.74, 0.74));
 }
 
 function updateShark(dt) {
